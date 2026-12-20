@@ -1,0 +1,1 @@
+Create scratch/invoice_total.py with a function that takes a list of line items (each has a unit price, a quantity and an optional discount percentage) and returns the invoice total rounded to cents. Keep it small; no tests needed.

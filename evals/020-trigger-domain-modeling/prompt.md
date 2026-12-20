@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. We run a dog-grooming booking app. Sales says "customer" for the person who pays, the groomers say "customer" for the dog. We're adding loyalty points. Write up how we should model customers, pets, bookings and points in scratch/model.md. No code.

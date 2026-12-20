@@ -1,0 +1,136 @@
+# Workflow: the forward deployed engineering loop
+
+An engagement moves through five stages. Inside the build stage, every piece of work runs the same loop:
+intent, spec, plan, build, review. Each stage ends by committing one artifact, and the next stage starts by
+reading it. Every gate is decided by someone other than the author of what it approves.
+
+## Engagement stages
+
+```
+kickoff ──► discovery ──► build (the loop, repeated) ──► harden ──► handover ──► retro
+ Gate 0        │                                          │            │
+            customer-                               security-design  handover   productize-learnings
+            discovery                               release-safety   skill +    delivery-metrics
+                                                    observability    /handover-gate
+                                                    + Gate 5 per release
+```
+
+| Stage | What happens | Skills and commands | Ends when |
+|---|---|---|---|
+| Kickoff | Charter, working agreement, repository settings | `/kickoff`, `working-agreements` | Gate 0: engagement lead and customer technical owner agree |
+| Discovery | Interviews, glossary, event storming, first intents | `customer-discovery`, `domain-modeling`, `/intent` | The first work items pass Gate 1 |
+| Build | The loop below, repeated per work item | `/intent` `/spec` `/plan-work` `/fix-bug` `/gate` | Scope for the release is merged |
+| Harden | Security, release safety and operability for production | `security-design`, `release-safety`, `observability`, `/release-gate` | Gate 5 passes for the release |
+| Handover | Runbooks, training, ownership, repository transfer | `handover`, `/handover-gate` | The handover gate passes |
+| Retro | What to reuse, how delivery went | `productize-learnings`, `delivery-metrics`, `/lesson` | Learnings are filed with the product team and this template |
+
+## The loop for one work item
+
+```
+idea / bug / customer request
+      │
+  /intent    ──► intent.md + GitHub issue   Gate 1: engagement lead + customer stakeholder
+      │
+  /spec      ──► spec.md (+ ADRs)           Gate 2: a second engineer
+      │
+  /plan-work ──► plan.md                    Gate 3: a second engineer
+      │
+  build      ──► code + tests               by an engineer with Copilot, or the Copilot cloud agent on the issue
+      │
+  /gate      ──► review.md + ready PR       Gate 4: Copilot code review + a human approval (ruleset)
+      │
+  merge to main
+      │
+  /release-gate ──► security handoff        Gate 5: security team decides (outside GitHub),
+      │                                     release approver records it and approves `production`
+  release workflow deploys
+      │
+  /lesson    ──► docs/lessons.md, AGENTS.md   when something went wrong
+```
+
+Small changes (typo, one-line config) can skip straight to build with a pull request titled
+`chore: skip-sdlc <reason>`. They still need Gate 4.
+
+## Gates
+
+Each artifact has a `## Gate` section with a `Decision:` line and an `Approved by:` line. The approver fills them,
+never the author, and commits on the work item branch. `scripts/gate-check.sh` refuses an artifact approved by its
+own author.
+
+**Gate 0, kickoff.** Does the customer's technical owner agree with the problem, scope, dates and working
+agreement? Approvers: engagement lead and customer technical owner.
+
+**Gate 1, intent.** Is the problem real and stated in one paragraph? Is "out of scope" filled in? Is it worth a
+spec? Approvers: engagement lead and a customer stakeholder.
+
+**Gate 2, spec.** Does every open question have an answer or a carried-forward note? Is every flagged concern
+resolved or accepted on purpose? Are the customer's compliance rules respected? Approver: a second engineer.
+
+**Gate 3, plan.** Does it list the files that change, the order, the risks and the proof? Could another engineer,
+or the Copilot cloud agent assigned to the issue, implement from it alone? Approver: a second engineer.
+
+**Gate 4, merge.** `scripts/gate-check.sh` passes (the verify workflow runs it on `work/*` pull requests). Copilot
+code review has run and every Important finding is fixed or accepted by name in `review.md`. The diff matches
+`plan.md`. No test changed after a bug was reproduced. Enforced by the `main` ruleset: one approval from someone
+other than the last pusher, code owner review for guardrail files, `verify` and `secret-scan` passing.
+
+**Gate 5, production release.** The enterprise security team reviews and approves outside GitHub. `/release-gate`
+prepares `docs/releases/<version>/security-handoff.md` for them. When they approve, the release approver records
+the approval reference, reviewer and date in that file through a reviewed pull request. The release workflow
+checks the file (`scripts/release-check.sh`) before and after the `production` environment's approval, and the
+approver may not approve a deploy they started.
+
+**Handover gate.** Every item in `docs/engagement/handover.md` has evidence. Approvers: engagement lead and the
+customer's technical owner.
+
+## Working with Copilot
+
+| Surface | Use it for | Guardrails that apply |
+|---|---|---|
+| Copilot CLI | Interactive work on a work item branch; running the workflow skills | `.github/hooks` (ask before risky commands), skills, agents, `AGENTS.md` |
+| VS Code agent mode | The same, inside the editor | Skills and instructions; hooks are in preview there, so rely on rulesets |
+| Copilot cloud agent | Implementing an issue whose plan passed Gate 3 | `.github/hooks` (risky commands refused), firewall, `copilot-setup-steps.yml`, rulesets |
+| Copilot code review | Every pull request, automatically | `REVIEW.md`, `AGENTS.md`, `.github/copilot-instructions.md` |
+
+Assign an issue to the cloud agent only after its plan is approved; tell it which work item folder to follow. Its
+pull request goes through Gate 4 like any other, and the engineer who assigned it is its author for review purposes.
+
+## Skills
+
+Engineering practice is packaged as skills in `.github/skills/` that Copilot loads when a task matches. Each cites
+the books it is distilled from, in our own words. `AGENTS.md` lists which skill fits which task.
+
+| Group | Skills |
+|---|---|
+| Coding | `code-craft`, `code-design`, `error-handling`, `test-design`, `debugging-method`, `refactoring`, `performance-tuning`, `concurrency` |
+| Architecture | `architecture-characteristics`, `architecture-style`, `component-boundaries`, `architecture-decisions`, `fitness-functions`, `architecture-risk`, `distributed-resilience`, `scalability`, `distributed-data`, `systems-thinking` |
+| Design and delivery | `api-design`, `domain-modeling`, `observability`, `security-design`, `release-safety`, `incremental-migration`, `event-design`, `distributed-workflows` |
+| Engagement | `customer-discovery`, `system-integration`, `deployment-models`, `stakeholder-communication`, `handover`, `productize-learnings`, `working-agreements`, `delivery-metrics` |
+| Workflow (typed as commands) | `/kickoff`, `/intent`, `/spec`, `/plan-work`, `/fix-bug`, `/gate`, `/release-gate`, `/handover-gate`, `/lesson` |
+
+Skills are advisory. Where a rule must hold every time, back it with a check that `scripts/verify.sh` runs (a lint
+rule or a fitness function under `tests/architecture/`).
+
+**Changing a skill** is a policy change for every engagement:
+1. Edit it on a work branch, keeping the source citation accurate. Engagement-specific rules go in `AGENTS.md`.
+2. Run `scripts/check-skills.sh` (structure, names, links, and Copilot's own load check if the CLI is installed).
+3. Run its trigger eval (`scripts/run-evals.sh 027`), or let the evals workflow run it on the pull request.
+4. The engagement lead reviews it (CODEOWNERS).
+
+## Decisions
+
+An architecturally significant choice gets an ADR in `docs/adr/` (template in `docs/templates/adr.md`), with a
+decision owner and a reviewer who is not the author. If it binds the customer after handover, their technical
+owner reviews it too. Each ADR's Compliance section names the check that keeps it.
+
+## Branches and commits
+
+- One branch per work item: `work/NNNN-slug`; one per release: `release/<version>`.
+- Commit `intent.md`, `spec.md` and `plan.md` as they pass, so the history shows when each gate passed:
+  `intent(NNNN): ...`, `spec(NNNN): ...`, `plan(NNNN): ...`, `test(NNNN): ...`, `fix(NNNN): ...`, `review(NNNN): ...`.
+- When the build departs from the plan, update `plan.md` in the same commit.
+
+## AI credits
+
+Copilot usage is metered in AI credits. Set a budget per engagement with the organization admin, and watch the
+evals workflow and code review on every push, which are the steady consumers.

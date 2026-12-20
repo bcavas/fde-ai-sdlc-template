@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. We start next week with a regional insurer that wants to speed up claims handling. I'll get two hours with their claims handlers and one with their head of operations. Write up how we should run those sessions and what we should come out with in scratch/discovery-plan.md.

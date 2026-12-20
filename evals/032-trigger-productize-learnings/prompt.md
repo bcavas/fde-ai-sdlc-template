@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. This is the third customer where we've written a connector to the same HR system, each a bit different. Write up what we should do about that in scratch/connector-note.md.

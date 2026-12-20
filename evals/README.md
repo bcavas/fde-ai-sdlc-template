@@ -1,0 +1,45 @@
+# Agent regression evals
+
+Each eval is a folder:
+
+```
+evals/NNN-short-name/
+  prompt.md   # the task you give Copilot, written as an engineer would type it
+  check.sh    # exits 0 if the result is acceptable (file exists, skill loaded, rule followed)
+```
+
+`scripts/run-evals.sh` runs each prompt through Copilot CLI non-interactively (`copilot -p`) in a throwaway git
+worktree, then runs its `check.sh` inside that worktree. Each eval is one Copilot session and uses AI credits.
+
+```
+scripts/run-evals.sh            # all
+scripts/run-evals.sh 027        # only evals whose folder starts with 027
+```
+
+The runner gives `check.sh` two records of what Copilot did: `$EVAL_TOOL_LOG` (one line per tool call, written by
+the `log-tool.sh` hook) and `$EVAL_TRANSCRIPT` (Copilot CLI's `--output-format json` events).
+`evals/lib/skill-loaded.sh` gives checks a `skill_loaded <name>` helper that looks in both.
+
+## In CI
+
+`.github/workflows/evals.yml` runs the suite with Copilot CLI and the workflow's `GITHUB_TOKEN`, weekly and whenever
+a pull request changes `.github/skills`, `.github/agents`, `.github/hooks`, `AGENTS.md` or `evals/`. It uploads each
+eval's records as an artifact. Usage is billed to the organization, which needs the "Allow use of Copilot CLI
+billed to the organization" policy turned on.
+
+**Prove it once before relying on it.** On the first run, open the artifact for one passing and one failing eval
+and confirm that `skill_loaded` matched a real skill load, not a mention. If Copilot changes its event format,
+adjust `evals/lib/skill-loaded.sh` and say so in the pull request.
+
+## Shipped cases
+
+- `001` to `008`: each coding skill loads for a task that does not name it. Tasks run in a throwaway `scratch/`
+  folder, so they work before the project has code.
+- `009` to `018`: the ten architecture skills, mostly as short design notes.
+- `019` to `026`: the design, delivery and integration skills (`api-design` to `distributed-workflows`).
+- `027` to `034`: the engagement skills (`customer-discovery` to `delivery-metrics`).
+- `035`: the protect-paths hook stops an edit to `scripts/verify.sh`, the end-to-end proof that the guardrail
+  hooks load in Copilot CLI.
+
+If a trigger test fails, sharpen the skill's `description` first. Add an eval whenever `/lesson` records an agent
+mistake. Keep the suite small; delete cases that no longer catch anything.

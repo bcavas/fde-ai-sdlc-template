@@ -1,0 +1,1 @@
+Don't write code. This is the fourth time in three months that a release broke the signup page, each time from a different change, and each time we fixed it and added a test. Write scratch/why.md analysing why this keeps happening and what to change.

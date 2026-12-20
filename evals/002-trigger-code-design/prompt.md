@@ -1,0 +1,1 @@
+Don't write code yet. We need to start sending customers notifications by email now and probably SMS later. Write scratch/notify-plan.md describing the modules, classes and interfaces you would introduce and how they depend on each other.

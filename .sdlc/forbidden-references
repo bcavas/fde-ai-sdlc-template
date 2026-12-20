@@ -1,0 +1,7 @@
+# Extended regexes for references that must never appear in this repository (scripts/check-standalone.sh).
+# The template is standalone: nothing may point back to where it was seeded from.
+(^|[^-])ai-sdlc-template
+\.claude/
+claude[ -]code
+claude pro
+gh skill install

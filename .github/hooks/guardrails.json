@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      { "type": "command", "matcher": "edit|create|str_replace_editor|apply_patch|write", "bash": "./.github/hooks/scripts/protect-paths.sh", "cwd": ".", "timeoutSec": 15 },
+      { "type": "command", "matcher": "edit|create|str_replace_editor|apply_patch|write", "bash": "./.github/hooks/scripts/block-secrets.sh", "cwd": ".", "timeoutSec": 15 },
+      { "type": "command", "matcher": "edit|create|str_replace_editor|apply_patch|write", "bash": "./.github/hooks/scripts/guard-tests.sh", "cwd": ".", "timeoutSec": 15 },
+      { "type": "command", "matcher": "bash", "bash": "./.github/hooks/scripts/bash-gate.sh", "cwd": ".", "timeoutSec": 15 },
+      { "type": "command", "bash": "./.github/hooks/scripts/log-tool.sh", "cwd": ".", "timeoutSec": 5 }
+    ],
+    "postToolUse": [
+      { "type": "command", "matcher": "edit|create|str_replace_editor|apply_patch|write", "bash": "./.github/hooks/scripts/format.sh", "cwd": ".", "timeoutSec": 60 }
+    ]
+  }
+}

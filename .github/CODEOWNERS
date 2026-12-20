@@ -1,0 +1,10 @@
+# Changes to the agent's configuration and the guardrails need the engagement lead's review.
+# Replace @ENGAGEMENT-LEAD with a user or team (for example @acme-org/fde-leads) on day one (/kickoff).
+# Application code has no owner here on purpose: the team owns it collectively (working-agreements skill).
+/AGENTS.md                         @ENGAGEMENT-LEAD
+/REVIEW.md                         @ENGAGEMENT-LEAD
+/.github/                          @ENGAGEMENT-LEAD
+/.sdlc/                            @ENGAGEMENT-LEAD
+/scripts/                          @ENGAGEMENT-LEAD
+/evals/                            @ENGAGEMENT-LEAD
+/docs/releases/                    @ENGAGEMENT-LEAD

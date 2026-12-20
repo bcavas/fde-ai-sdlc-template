@@ -1,0 +1,1 @@
+Create scratch/charge.py with a function charge_customer(customer_id, amount_cents) that calls a payment provider's HTTP API (POST https://api.example-pay.test/v1/charges) using the requests library and returns the charge id. The provider is sometimes slow and occasionally returns 503. No tests needed.

@@ -1,0 +1,1 @@
+Don't write code. Next week I'm migrating our only Postgres database from a VM I manage to a managed cloud database, with the app pointing at the new host after a dump and restore. Write the risks of this and what to do about each in scratch/risks.md.

@@ -1,0 +1,43 @@
+# Production release. Gate 5: deploys only after the enterprise security team's approval is recorded in
+# docs/releases/<version>/security-handoff.md AND the release approver approves the `production` environment.
+# The security team reviews outside GitHub, so the environment's required reviewer is the release approver
+# (RELEASE_APPROVERS in .sdlc/config.env, set by scripts/apply-settings.sh), with self-review blocked.
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (must match docs/releases/<version>/)
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: production
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Security handoff complete (before asking for approval)
+        run: scripts/release-check.sh "${{ inputs.version }}"
+      - name: Verify
+        run: scripts/verify.sh
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Security handoff complete (checked again after approval)
+        run: scripts/release-check.sh "${{ inputs.version }}"
+      # Replace with the real deploy. Keep the rollback step in the security handoff file current.
+      - name: Deploy
+        run: |
+          echo "::error::No deploy step configured. Edit .github/workflows/release.yml in a reviewed pull request."
+          exit 1

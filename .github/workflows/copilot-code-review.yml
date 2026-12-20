@@ -1,0 +1,16 @@
+# Environment for Copilot code review, separate from the cloud agent's (copilot-setup-steps.yml).
+# Copilot code review reads REVIEW.md, AGENTS.md and .github/copilot-instructions.md from the pull request's head
+# branch. The job name copilot-setup-steps is what Copilot looks for in this file too.
+name: Copilot code review setup
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/copilot-code-review.yml]
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      # Add what the reviewer needs to understand the code (language runtime, dependencies for type information).

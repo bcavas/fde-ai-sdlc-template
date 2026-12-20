@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. The customer's CFO needs to choose by Friday between delaying go-live three weeks or launching without the reconciliation report. Write the note we send them in scratch/cfo-note.md.

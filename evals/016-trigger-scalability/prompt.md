@@ -1,0 +1,1 @@
+Don't write code. Our product catalogue API runs on one server with one Postgres database. Traffic is going to grow about 20x over the next year, mostly reads of product pages, and the database CPU is already at 70% at peak. Write the plan for handling it in scratch/scale.md.

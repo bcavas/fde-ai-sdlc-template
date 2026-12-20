@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. We leave the customer in six weeks and their two engineers have only watched us work so far. Write up what we need to do before we go in scratch/leaving-plan.md.

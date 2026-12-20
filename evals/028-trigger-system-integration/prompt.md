@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. Our new service needs the customer's order data, which lives in a 15-year-old Oracle database their ERP team owns. They won't let us change their schema and they're nervous about load. Write up how we should get the data and keep it in sync in scratch/integration.md. No code.

@@ -1,0 +1,1 @@
+Don't write code. Our recipe app has grown to these folders: controllers/, models/, services/, utils/, helpers/. Every feature touches all five and utils imports from services. Propose a better top-level module structure for recipes, meal plans, shopping lists and user accounts, with what each owns and may depend on, in scratch/modules.md.

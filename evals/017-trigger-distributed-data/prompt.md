@@ -1,0 +1,1 @@
+Don't write code. We're adding a read replica and a Redis cache in front of our inventory database so the shop pages load faster. Stock counts are shown on product pages and checked at checkout. Write down in scratch/inventory.md what can go wrong with the data and how we should handle it.

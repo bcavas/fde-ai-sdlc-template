@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. Checkout must reserve stock (inventory service), charge the card (payments service) and book a courier (shipping partner API). Any of them can fail. Write how checkout coordinates these in scratch/checkout-flow.md. No code.

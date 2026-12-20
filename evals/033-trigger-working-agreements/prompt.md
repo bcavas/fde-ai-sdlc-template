@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. The customer's platform team keeps changing our pipeline without telling us, and both sides think the other owns production releases. Write up how we sort out who does what in scratch/roles.md.

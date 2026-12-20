@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. When an order is placed in the orders service, the warehouse and email services need to know. We use Kafka. Write the message design in scratch/order-messages.md. No code.

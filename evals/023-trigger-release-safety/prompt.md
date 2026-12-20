@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. We need to rename the users.fullname column to users.display_name in our production Postgres database and change the app to match. Write the steps in scratch/rollout.md. No code.

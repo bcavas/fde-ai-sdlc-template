@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Runs evals/*/prompt.md through Copilot CLI non-interactively in a throwaway worktree, then each check.sh.
+# Usage: scripts/run-evals.sh [prefix]     e.g. scripts/run-evals.sh 027
+# Locally it uses your Copilot sign-in; in Actions, .github/workflows/evals.yml provides GITHUB_TOKEN.
+# Each eval is one Copilot session and uses AI credits.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+command -v copilot >/dev/null 2>&1 || { echo "Copilot CLI not found. Install: npm install -g @github/copilot"; exit 2; }
+filter="${1:-}"
+pass=0; fail=0
+keep="${EVAL_KEEP_DIR:-}"   # set to a folder to keep each eval's records (the CI workflow uploads them)
+for dir in evals/*/; do
+  [ -f "$dir/check.sh" ] && [ -f "$dir/prompt.md" ] || continue
+  name="$(basename "$dir")"
+  [[ -n "$filter" && "$name" != "$filter"* ]] && continue
+  tmp="$(mktemp -d)"; wt="$tmp/wt"
+  git worktree add -q --detach "$wt" HEAD
+  # Records are kept outside the worktree so check.sh can see which skills and tools ran.
+  export EVAL_TRANSCRIPT="$tmp/transcript.jsonl" EVAL_TOOL_LOG="$tmp/tools.jsonl"
+  : >"$EVAL_TOOL_LOG"
+  # --trust-folder loads this checkout's skills, agents and hooks for this one session only.
+  # Pushes are denied so an eval can never publish anything.
+  ( cd "$wt" && copilot -p "$(cat "$OLDPWD/$dir/prompt.md")" --trust-folder --allow-all-tools --no-ask-user \
+      --deny-tool='shell(git push)' --output-format json >"$EVAL_TRANSCRIPT" 2>"$tmp/stderr.log" )
+  if ( cd "$wt" && bash "$OLDPWD/$dir/check.sh" ); then echo "PASS $name"; pass=$((pass+1)); else echo "FAIL $name"; fail=$((fail+1)); fi
+  if [ -n "$keep" ]; then mkdir -p "$keep/$name" && cp "$tmp"/*.jsonl "$tmp/stderr.log" "$keep/$name/" 2>/dev/null; fi
+  git worktree remove --force "$wt"; rm -rf "$tmp"
+done
+echo "evals: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]

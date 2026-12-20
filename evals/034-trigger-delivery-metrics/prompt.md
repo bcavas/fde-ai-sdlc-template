@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. The engagement sponsor asked whether our team is actually getting faster and whether releases are getting safer. Write up how we answer that with evidence in scratch/delivery-report.md.

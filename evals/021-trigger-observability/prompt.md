@@ -1,0 +1,1 @@
+Create scratch/worker.py: a long-running worker that pulls jobs from a list in Redis (key "jobs"), resizes the image file named in each job with Pillow, and writes the result next to it. It will run unattended on a server. No tests needed.

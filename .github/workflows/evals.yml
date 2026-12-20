@@ -1,0 +1,48 @@
+# Agent regression evals with Copilot CLI (scripts/run-evals.sh). Uses AI credits, billed to the organization:
+# an organization owner must turn on "Allow use of Copilot CLI billed to the organization".
+# Prove it on one manual run before relying on it (see evals/README.md).
+name: evals
+on:
+  workflow_dispatch:
+    inputs:
+      filter:
+        description: Only run evals whose folder starts with this (empty = all)
+        required: false
+  schedule:
+    - cron: "0 3 * * 1"
+  pull_request:
+    paths:
+      - .github/skills/**
+      - .github/agents/**
+      - .github/hooks/**
+      - AGENTS.md
+      - .github/copilot-instructions.md
+      - evals/**
+permissions:
+  contents: read
+  copilot-requests: write
+jobs:
+  evals:
+    # Never run on pull requests from forks: their content would be prompting the agent.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Copilot CLI
+        run: npm install -g @github/copilot
+      - name: Run evals
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVAL_KEEP_DIR: ${{ runner.temp }}/eval-records
+          FILTER: ${{ inputs.filter }}
+        run: |
+          git config user.name "evals"; git config user.email "evals@users.noreply.github.com"
+          scripts/run-evals.sh "$FILTER"
+      - name: Upload eval records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-records
+          path: ${{ runner.temp }}/eval-records
+          if-no-files-found: ignore

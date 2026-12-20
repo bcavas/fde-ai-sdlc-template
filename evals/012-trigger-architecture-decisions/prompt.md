@@ -1,0 +1,1 @@
+Don't write code, and don't ask me questions: make reasonable assumptions and state them. We've decided to move background jobs from cron scripts to a Redis-backed job queue. Write up that decision in scratch/decision.md so that whoever looks at this in two years understands it.

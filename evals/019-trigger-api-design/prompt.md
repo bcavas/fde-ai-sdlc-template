@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. We're adding a public HTTP endpoint so partners can list their invoices and download one by id. Write the endpoint design in scratch/invoices-api.md. No code.

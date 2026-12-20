@@ -1,0 +1,32 @@
+name: Work item
+description: One piece of work with its intent, spec and plan in docs/work/NNNN-slug/
+title: "NNNN: "
+labels: ["work-item"]
+body:
+  - type: input
+    id: folder
+    attributes:
+      label: Work item folder
+      placeholder: docs/work/0007-claims-export
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and outcome
+      description: One paragraph, from intent.md.
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Stage
+      options: [Intent (Gate 1), Spec (Gate 2), Plan (Gate 3), Build, Review (Gate 4), Released (Gate 5)]
+    validations:
+      required: true
+  - type: checkboxes
+    id: agent
+    attributes:
+      label: Copilot cloud agent
+      options:
+        - label: The plan is approved and this issue may be assigned to Copilot

@@ -1,0 +1,1 @@
+Don't write code. We're building an online booking system for a small chain of hair salons: customers book on their phones, staff manage the diary, and a big promotion goes out by email every Friday at 9am. Write scratch/nfr.md listing the non-functional requirements the design has to meet, with targets.

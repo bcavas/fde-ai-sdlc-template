@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. We built a document-processing service for one bank, and two more banks want it. Each bank has different data-residency rules and the first bank will eventually run its copy themselves. Write up how we should host it for the three of them in scratch/hosting.md.

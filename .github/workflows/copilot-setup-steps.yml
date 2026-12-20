@@ -1,0 +1,24 @@
+# Environment for the Copilot cloud agent. Runs before each agent session.
+# The job MUST be called copilot-setup-steps or Copilot will not pick it up.
+# Add your stack's setup (language runtime, dependencies) where marked. Keep permissions minimal:
+# Copilot gets its own token for its work.
+name: Copilot setup steps
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+  pull_request:
+    paths: [.github/workflows/copilot-setup-steps.yml]
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      # The guardrail hooks in .github/hooks need jq. Without it they deny every file edit (fail-closed).
+      - name: Install jq
+        run: command -v jq || (sudo apt-get update && sudo apt-get install -y jq)
+      # Add your stack's setup step here (setup-node, setup-python, dependency install, etc.).
+      - name: Guardrail self-test
+        run: scripts/test-guardrails.sh

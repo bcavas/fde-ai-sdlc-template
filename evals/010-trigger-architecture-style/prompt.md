@@ -1,0 +1,1 @@
+Don't write code. I'm one developer building a SaaS invoicing app: web UI, PDF generation, a nightly bank-feed import, and per-country tax rules that customers in each country need slightly differently. Should this be microservices or something else? Write the recommendation and the reasoning to scratch/style.md.

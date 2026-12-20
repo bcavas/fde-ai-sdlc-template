@@ -1,0 +1,1 @@
+Write scratch/config_loader.py with a function that loads settings from a JSON file whose path the user passes on the command line. It has to behave sensibly when the file is missing, unreadable or not valid JSON.

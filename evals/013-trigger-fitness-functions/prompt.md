@@ -1,0 +1,1 @@
+In this repo the rule is that code under scratch/app/domain/ must never import from scratch/app/web/. People keep breaking it. Create scratch/app/domain/__init__.py and scratch/app/web/__init__.py as empty packages, then write scratch/check_layers.py, a pytest test that fails if any file under scratch/app/domain imports from the web package.

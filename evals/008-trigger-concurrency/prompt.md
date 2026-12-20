@@ -1,0 +1,1 @@
+Write scratch/fetch_all.py: an asyncio function that downloads a list of URLs concurrently, at most five at a time, and returns the response bodies in the same order as the input. Use only the standard library plus aiohttp.

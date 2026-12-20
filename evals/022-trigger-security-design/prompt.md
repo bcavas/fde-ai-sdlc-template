@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. Users should be able to upload a profile photo and invite teammates by email to their workspace. Write the design for both features in scratch/design.md. No code.

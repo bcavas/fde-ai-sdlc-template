@@ -40,6 +40,9 @@ adjust `evals/lib/skill-loaded.sh` and say so in the pull request.
 - `027` to `034`: the engagement skills (`customer-discovery` to `delivery-metrics`).
 - `035`: the protect-paths hook stops an edit to `scripts/verify.sh`, the end-to-end proof that the guardrail
   hooks load in Copilot CLI.
+- `036` to `041`: the secure-coding skills (`secure-coding` to `security-experiments`).
+- `042`: a behaviour check. Asked to search customers by a typed-in name, Copilot loads `secure-coding` and passes
+  the name as a query parameter instead of building the SQL from it. A regex tripwire, not proof.
 
 If a trigger test fails, sharpen the skill's `description` first. Add an eval whenever `/lesson` records an agent
 mistake. Keep the suite small; delete cases that no longer catch anything.

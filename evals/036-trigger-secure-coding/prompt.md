@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. Write a small Python Flask handler in scratch/download.py that lets a logged-in user download one of their uploaded files by file name. No need to run it.

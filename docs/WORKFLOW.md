@@ -20,7 +20,7 @@ kickoff ──► discovery ──► build (the loop, repeated) ──► harde
 | Kickoff | Charter, working agreement, repository settings | `/kickoff`, `working-agreements` | Gate 0: engagement lead and customer technical owner agree |
 | Discovery | Interviews, glossary, event storming, first intents | `customer-discovery`, `domain-modeling`, `/intent` | The first work items pass Gate 1 |
 | Build | The loop below, repeated per work item | `/intent` `/spec` `/plan-work` `/fix-bug` `/gate` | Scope for the release is merged |
-| Harden | Security, release safety and operability for production | `security-design`, `release-safety`, `observability`, `/release-gate` | Gate 5 passes for the release |
+| Harden | Security, release safety and operability for production | `security-design`, `security-experiments`, `release-safety`, `observability`, `/release-gate` | Gate 5 passes for the release |
 | Handover | Runbooks, training, ownership, repository transfer | `handover`, `/handover-gate` | The handover gate passes |
 | Retro | What to reuse, how delivery went | `productize-learnings`, `delivery-metrics`, `/lesson` | Learnings are filed with the product team and this template |
 
@@ -105,6 +105,7 @@ the books it is distilled from, in our own words. `AGENTS.md` lists which skill 
 | Coding | `code-craft`, `code-design`, `error-handling`, `test-design`, `debugging-method`, `refactoring`, `performance-tuning`, `concurrency` |
 | Architecture | `architecture-characteristics`, `architecture-style`, `component-boundaries`, `architecture-decisions`, `fitness-functions`, `architecture-risk`, `distributed-resilience`, `scalability`, `distributed-data`, `systems-thinking` |
 | Design and delivery | `api-design`, `domain-modeling`, `observability`, `security-design`, `release-safety`, `incremental-migration`, `event-design`, `distributed-workflows` |
+| Secure coding | `secure-coding`, `security-assumptions`, `dependency-safety`, `security-testing`, `pipeline-security`, `security-experiments` |
 | Engagement | `customer-discovery`, `system-integration`, `deployment-models`, `stakeholder-communication`, `handover`, `productize-learnings`, `working-agreements`, `delivery-metrics` |
 | Workflow (typed as commands) | `/kickoff`, `/intent`, `/spec`, `/plan-work`, `/fix-bug`, `/gate`, `/release-gate`, `/handover-gate`, `/lesson` |
 

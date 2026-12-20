@@ -15,7 +15,8 @@ Target: the text after the command; if empty, the folder matching the current `w
 3. Apply the skills that fit and list them under "Skills applied". For the Non-functional section use
    `architecture-characteristics`. If the design adds a component, service, datastore or integration, also apply
    `architecture-style`, `component-boundaries` and, as they fit, `system-integration`, `deployment-models`,
-   `distributed-data`, `distributed-resilience`, `scalability` and `security-design`. Draft an ADR
+   `distributed-data`, `distributed-resilience`, `scalability` and `security-design`. If the work touches a critical
+   function or adds an entry point, apply `security-assumptions` and fill the spec's "Security assumptions" section. Draft an ADR
    (`architecture-decisions`) for each significant choice and link it from the Design section.
 4. Write `spec.md` next to the intent from `docs/templates/spec.md`:
    - Every requirement traces to the intent.

@@ -15,6 +15,9 @@ Input: the text after the command.
    for "Things Copilot gets wrong" in `AGENTS.md`. For a repeat, also use `systems-thinking` to name the structure
    that keeps producing it.
 4. If the mistake was the agent's, add a regression case to `evals/` (see `evals/README.md`).
+   For a security lesson, prefer a fix that does not rely on people remembering: remove the hazard, swap in a
+   safer method, or add an automatic check (a test from `security-testing`, a guard from `pipeline-security`),
+   before a written rule in `AGENTS.md`.
 5. If fixing the root cause needs real work, offer to start `/intent` with this lesson as input.
 6. If the lesson is useful beyond this engagement, note it for the retro (`productize-learnings`).
 7. Commit: `lesson: <title>`.

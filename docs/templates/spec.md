@@ -16,6 +16,12 @@ Skills applied: <list the skills that shaped this spec, with versions or commit 
 <Approach, data model changes, interfaces, UI notes. Diagrams or mock links welcome.>
 Decisions: <links to docs/adr/NNNN-*.md for architecturally significant choices, or "none">
 
+## Security assumptions
+<Fill when the work touches a critical function or adds an entry point (`security-assumptions`); otherwise "none".>
+- Critical functions supported: <which, or none>. Can be switched off in an incident: <components, or none>.
+- Assumptions: <what must stay true> - covered by: <test / guard / experiment later / accepted because ...>
+- Attacker decision tree: <goal, then the cheapest paths first, each with its mitigation or "none">
+
 ## Alternatives considered
 - <option>: <why not>
 

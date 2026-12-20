@@ -6,7 +6,13 @@ same passes. A Copilot review never replaces the human approval Gate 4 requires.
 ## Passes
 Run six passes and tag each finding with its pass:
 - **Bugs:** logic errors, broken edge cases, regressions, missing error handling.
-- **Security:** injection, auth gaps, secrets or PII in code or logs, unsafe dependencies.
+- **Security:** injection, auth gaps, secrets or PII in code or logs, unsafe dependencies. Check the changed code
+  against the security skills: authorization per record and deny by default, no string-built queries or shell
+  commands, no home-made auth or crypto, fail closed, quiet errors at security boundaries (`secure-coding`); each
+  new package exists, is pinned and was scanned, and any open advisory is triaged (`dependency-safety`); negative
+  tests for every new entry point, including another user's or tenant's record (`security-testing`); workflow
+  changes use least-privilege tokens, pinned actions and no untrusted input in scripts (`pipeline-security`); the
+  spec's security assumptions still hold after this diff (`security-assumptions`).
 - **Customer:** the change respects the customer's compliance and data rules in
   `docs/engagement/working-agreement.md`: no production data in fixtures or logs, data stays in the agreed regions,
   nothing that would block the handover (a dependency on our organization's accounts, secrets or services).
@@ -38,6 +44,10 @@ Architecture findings are Important when the change contradicts an accepted ADR,
 components, or retries a remote write that is not idempotent, makes a breaking API or event-schema change without a new
 version, logs a secret or personal data, or ships a destructive schema change with no rollback step. A significant choice with no ADR is Important until
 one is written.
+
+Security findings are Important when they allow access to another user's or tenant's data, build a query or shell
+command from input, add a package nobody checked exists, disable or bypass a security control, or put untrusted
+input into a workflow script.
 
 ## Cap the nits
 Report at most five nits; summarise the rest as a count.

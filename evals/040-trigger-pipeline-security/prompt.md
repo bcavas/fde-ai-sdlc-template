@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. Draft a GitHub Actions workflow in scratch/deploy.yml that builds a container on every pull request, posts the PR title in a build summary, and pushes the image to our cloud registry on merge to main. Don't put it in .github.

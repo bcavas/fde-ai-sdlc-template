@@ -12,14 +12,16 @@ their decision. `scripts/release-check.sh` fails until every section below is fi
 
 ## Threat model
 <Trust boundaries, entry points and data flows this release adds or changes, with the mitigations. Link the spec
-sections written with `security-design`.>
+sections written with `security-design` and `security-assumptions` (critical functions, assumptions, attacker
+decision trees). Summarise any security experiments run for this release and their results (`security-experiments`).>
 
 ## Data handled
 <Personal, payment or customer data this release reads, stores or sends, and where it is stored.>
 
 ## Dependencies
 <Dependencies added, removed or upgraded since the last release, with versions and licences, and the dependency
-scan result.>
+scan result. List each open vulnerability with its triage: impending incident or technical debt, and why
+(`dependency-safety`).>
 
 ## Scan results
 <Output summary of: `scripts/verify.sh`, the secret scan in the verify workflow, Copilot cloud agent validation

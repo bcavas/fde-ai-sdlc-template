@@ -10,4 +10,7 @@ most, repeated here for surfaces that read only this file (such as Copilot code 
 - Never deploy to production from a session. Production goes through `.github/workflows/release.yml` after the
   enterprise security team's sign-off (Gate 5).
 - Never put secrets or customer production data in code, logs, fixtures or prompts.
+- Code that handles input, queries, files, sessions, tokens or crypto follows `.github/skills/secure-coding`:
+  authorize per record, parameterise queries, no home-made auth or crypto, fail closed. Check that every package
+  you add exists in its registry before installing it (`dependency-safety`).
 - Reviews follow `REVIEW.md`.

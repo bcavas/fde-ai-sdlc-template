@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. We're adding a feature that lets clinic staff issue refunds to patients from the billing screen. Before anyone designs it, write down in scratch/refunds-notes.md how someone could abuse it and what we're taking for granted. No code.

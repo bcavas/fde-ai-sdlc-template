@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. Write a Python function in scratch/customers.py that takes a customer name typed into a search box and returns matching rows from the customers table in our PostgreSQL database using psycopg. No need to run it.

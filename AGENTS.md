@@ -41,6 +41,11 @@ Decisions are recorded in `docs/adr/`; read the relevant ADR before changing wha
   logs, metrics or alerts → `observability`; auth, secrets or personal data → `security-design`;
   deploys, flags or schema changes → `release-safety`; replacing existing code → `incremental-migration`;
   multi-step processes across services → `distributed-workflows`.
+- Secure coding: code that handles requests, input, queries, files, sessions, tokens, crypto or error responses →
+  `secure-coding`; a feature touching a critical function or a new entry point → `security-assumptions`; adding,
+  upgrading or triaging a dependency → `dependency-safety`; tests for auth, access or input → `security-testing`;
+  CI/CD, deploy scripts or infrastructure as code → `pipeline-security`; proving a control works under failure →
+  `security-experiments`.
 - Engagement work: customer interviews or requirements → `customer-discovery`; connecting to the customer's
   systems → `system-integration`; where and how it is hosted per customer → `deployment-models`; a status update,
   executive summary or decision request → `stakeholder-communication`; runbooks and leaving → `handover`;

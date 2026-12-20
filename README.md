@@ -45,7 +45,7 @@ AGENTS.md                         agent instructions (fill in per engagement)
 REVIEW.md                         review passes and severity rules (read by Copilot code review)
 .github/copilot-instructions.md   the key rules, for surfaces that read only this file
 .github/instructions/             path-specific rules (tests)
-.github/skills/                   34 practice skills + 9 workflow commands
+.github/skills/                   40 practice skills + 9 workflow commands
 .github/agents/                   planner, reviewer, verifier, researcher
 .github/hooks/                    guardrail hooks for Copilot CLI and the cloud agent
 .github/workflows/                verify (required check), evals, release (Gate 5),
@@ -55,7 +55,7 @@ REVIEW.md                         review passes and severity rules (read by Copi
 docs/WORKFLOW.md                  stages, the loop and the gates
 docs/COPILOT-FIT.md               how the template maps onto Copilot Enterprise and GitHub
 docs/templates/                   intent, spec, plan, ADR, incident, charter, working agreement,
-                                  security handoff, handover checklist
+                                  security handoff, security experiment, handover checklist
 docs/engagement/ docs/releases/ docs/runbooks/ docs/adr/ docs/work/ docs/lessons.md
 .sdlc/config.env                  your stack's commands, guardrail patterns, release approvers
 .sdlc/protected-paths             files Copilot's file tools may not edit

@@ -15,7 +15,9 @@ record of their decision. It never deploys.
 2. List the pull requests merged since the previous release tag, with their work items.
 3. Create `docs/releases/<version>/security-handoff.md` from `docs/templates/security-handoff.md` and fill every
    section from the repository: the pull requests, the threat model sections of the specs involved
-   (`security-design`), the dependency list and what changed in it, the results of `scripts/verify.sh`, the
+   (`security-design`) with their security assumptions and attacker decision trees (`security-assumptions`), the
+   results of any security experiments run for this release (`security-experiments`), the dependency decisions
+   (`dependency-safety`), the dependency list and what changed in it, the results of `scripts/verify.sh`, the
    secret scan, any Copilot validation findings, the deploy steps and the rollback step (`release-safety`).
    Leave the "Security team decision" section empty.
 4. Run `scripts/release-check.sh <version>`. Before the security team decides it should report only the empty

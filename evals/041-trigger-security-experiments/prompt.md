@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. Before go-live the customer wants proof that a leaked deploy credential would be caught and rotated quickly, not just a document saying so. Write how we would demonstrate that in a test environment in scratch/credential-proof.md.

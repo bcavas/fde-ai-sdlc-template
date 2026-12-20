@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. Our API has GET /projects/{id} for a multi-tenant SaaS. List the test cases we need for that endpoint in scratch/project-tests.md, as test names with one line each. No code.

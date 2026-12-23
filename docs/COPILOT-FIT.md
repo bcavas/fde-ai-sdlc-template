@@ -30,6 +30,9 @@ update this file in the same pull request as the change it describes.
 
 ## Things to know
 
+- The cloud agent normally pushes to a new `copilot/` branch, and its workflows wait for **Approve and run workflows**
+  ([risks and mitigations](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/risks-and-mitigations),
+  checked 2026-12-23). `scripts/ci-gate.sh` recognises its pull requests by that prefix or by the author's name.
 - Without the local sandbox, the only limits on Copilot CLI are the hooks and the engineer's own permissions: it can
   read whatever they can, including `.env` files and cloud credentials. Turn it on, or record in
   `docs/engagement/working-agreement.md` why not. Decide again before any session can reach production credentials.

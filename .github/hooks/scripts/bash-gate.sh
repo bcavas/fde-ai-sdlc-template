@@ -34,10 +34,18 @@ if grep -Eq '(^|[;&|[:space:]])git[[:space:]]([^;&|]*[[:space:]])?push([[:space:
   done
 fi
 
-# 3. Shell writes to guardrail files.
-if grep -Eq -- '(>|sed[[:space:]]+-i|perl[[:space:]]+-[a-z]*i|tee|(^|[[:space:]])(rm|mv|cp|chmod|truncate|ln)[[:space:]])' <<<"$cmd" \
-   && grep -Eq -- '(\.github/hooks|\.github/workflows|\.github/CODEOWNERS|\.sdlc/|scripts/(verify|gate-check|release-check|test-guardrails|check-standalone|apply-proposed)\.sh|(^|[[:space:]/])\.env)' <<<"$cmd"; then
-  ask "This shell command may change guardrail files (.github/hooks, .github/workflows, CODEOWNERS, .sdlc/, the check scripts or .env). Approve only if you intended that."
+# 3. Shell writes to guardrail files. Only what the command changes counts: running, reading or copying from one is fine.
+# Folders that hold them count too (rm -rf .github). Proposals under docs/work/ are not guardrail files.
+GUARDRAIL_REGEX='(^|/)(\.github/(hooks|workflows)(/|$)|\.github/CODEOWNERS$|\.github/?$|\.sdlc(/|$)|scripts/?$|scripts/(verify|gate-check|ci-gate|release-check|test-guardrails|test-gate-check|check-standalone|apply-settings|apply-proposed)\.sh$|\.env(\.[^/]*)?$)'
+# xargs, find -exec and for loops name their files elsewhere in the command, so for them any guardrail path counts.
+indirect_targets() {
+  grep -Eq '(xargs|-exec)[[:space:]]+(-[^[:space:]]+[[:space:]]+)*(rm|mv|cp|chmod|truncate|sed|perl)[[:space:]]|for[[:space:]].*[[:space:]]in[[:space:]].*[[:space:]](rm|mv|cp|chmod|truncate|sed|perl)[[:space:]]|find[[:space:]].*-delete' <<<"$1" || return 0
+  tr -s '[:space:];|&' '\n' <<<"$1" | tr -d "\"'*" | sed 's#^\./##'
+}
+hit="$( { shell_write_targets "$cmd"; file_command_targets "$cmd"; inline_script_paths "$cmd"; indirect_targets "$cmd"; } \
+  | grep -Ev '^docs/work/' | grep -Em1 -- "$GUARDRAIL_REGEX")"
+if [ -n "$hit" ]; then
+  ask "This shell command changes $hit, a guardrail file (.github/hooks, .github/workflows, CODEOWNERS, .sdlc/, the check scripts or .env). Approve only if you intended that."
 fi
 
 # 4. Applying proposed guardrail changes is a person's step (scripts/apply-proposed.sh).

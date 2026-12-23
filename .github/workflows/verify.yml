@@ -3,8 +3,9 @@
 name: verify
 on:
   pull_request:
-    # ready_for_review re-runs the Gate 4 checks, which need review.md once a pull request is not a draft.
-    types: [opened, synchronize, reopened, ready_for_review]
+    # The Gate 4 checks need review.md once a pull request is not a draft (ready_for_review), and read its title and
+    # base branch (edited).
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   push:
     branches: [main]
 permissions:
@@ -33,20 +34,20 @@ jobs:
           scripts/check-skills.sh
       - name: Standalone check
         run: scripts/check-standalone.sh
-      - name: Gate 4 checks (work item branches)
-        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'work/')
+      - name: Gate 4 self-test
+        run: scripts/test-gate-check.sh
+      - name: Gate 4 checks (work item and cloud agent pull requests)
+        if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
           HEAD_REF: ${{ github.head_ref }}
           DRAFT: ${{ github.event.pull_request.draft }}
+          TITLE: ${{ github.event.pull_request.title }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           git fetch -q origin "$BASE_REF"
           git checkout -q -B "$HEAD_REF"
-          if [ "$DRAFT" = "true" ]; then
-            scripts/gate-check.sh "" "origin/$BASE_REF"
-          else
-            scripts/gate-check.sh --ready "" "origin/$BASE_REF"
-          fi
+          scripts/ci-gate.sh
 
   secret-scan:
     # Open-source secret scanning, so the template does not depend on GitHub Secret Protection.

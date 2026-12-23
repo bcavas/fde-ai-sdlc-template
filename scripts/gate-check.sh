@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Deterministic Gate 4 checks, run by /gate and by the verify workflow on work/* pull requests. No AI credits.
+# Deterministic Gate 4 checks, run by /gate and, through scripts/ci-gate.sh, by the verify workflow. No AI credits.
 # Usage: scripts/gate-check.sh [--ready] [work-item-folder] [base-branch]
+#   With no folder, a work/NNNN-slug branch uses docs/work/NNNN-slug. Any other branch (the cloud agent's) uses the
+#   one work item folder it changes.
 #   --ready  also require review.md. The verify workflow passes it once the pull request is no longer a draft.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -12,11 +14,20 @@ ready=0
 if [ "${1:-}" = "--ready" ]; then ready=1; shift; fi
 branch="$(git rev-parse --abbrev-ref HEAD)"
 item="${1:-}"
-if [ -z "$item" ]; then
-  slug="${branch#work/}"
-  item="docs/work/$slug"
-fi
 base="${2:-main}"
+mb="$(git merge-base "$base" HEAD 2>/dev/null)" || mb=""
+item_problem=""
+if [ -z "$item" ]; then
+  item="docs/work/${branch##*/}"
+  if [[ "$branch" != work/* ]] && [ -n "$mb" ]; then
+    folders="$(git diff --name-only "$mb" HEAD | sed -nE 's#^(docs/work/[0-9]{4}-[^/]+)/.*#\1#p' | sort -u)"
+    case "$(grep -c . <<<"$folders")" in
+      0) item_problem="this branch changes no docs/work/NNNN-slug folder, so its approved plan can't be found (start the cloud agent from the work/NNNN-slug branch)" ;;
+      1) item="$folders" ;;
+      *) item_problem="this branch changes more than one work item: $(tr '\n' ' ' <<<"$folders")" ;;
+    esac
+  fi
+fi
 fail=0
 ok()   { echo "  OK    $1"; }
 bad()  { echo "  FAIL  $1"; fail=1; }
@@ -46,14 +57,15 @@ is_planned() {
 
 echo "Gate 4 checks for $item (branch $branch, base $base)"
 
-mb="$(git merge-base "$base" HEAD 2>/dev/null)" || { bad "cannot find merge base with $base"; mb=""; }
+[ -n "$mb" ] || bad "cannot find merge base with $base"
 
 # Bug-fix lane: /fix-bug allows a small fix with no intent, spec or plan. The branch must have none of the three,
 # a reproduction commit, and only test/fix/docs/review/chore/lesson commits, so a feature cannot use it to skip
 # Gates 1 to 3. It still needs the issue link checked below, and Gate 4 approval from the ruleset.
 fix_lane=0
 if [ -n "$mb" ] && [ ! -f "$item/intent.md" ] && [ ! -f "$item/spec.md" ] && [ ! -f "$item/plan.md" ]; then
-  subjects="$(own_commits --format=%s)"
+  # Commits that change no file (the cloud agent opens with one) are left out by the path.
+  subjects="$(own_commits --format=%s -- .)"
   if grep -Eq '^test\([^)]*\): reproduce' <<<"$subjects"; then
     other="$(grep -Ev '^(test|fix|docs|review|chore)(\(|:)|^lesson:' <<<"$subjects" || true)"
     if [ -z "$other" ]; then fix_lane=1; else warn "not a bug-fix branch, because of the commit: $(head -1 <<<"$other")"; fi
@@ -61,6 +73,8 @@ if [ -n "$mb" ] && [ ! -f "$item/intent.md" ] && [ ! -f "$item/spec.md" ] && [ !
 fi
 
 echo "Artifacts:"
+# A bug-fix branch has no folder to find until /gate writes review.md there.
+[ -n "$item_problem" ] && [ "$fix_lane" -eq 0 ] && bad "$item_problem"
 if [ "$fix_lane" -eq 1 ]; then
   ok "bug-fix branch: no intent, spec or plan needed"
   if own_commits --format=%B | grep -Eiq '^(issue|fix(es)?|close[sd]?|refs?):?[[:space:]]+(#|https://[^[:space:]]+/issues/)[0-9]+'; then

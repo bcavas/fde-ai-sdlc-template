@@ -93,8 +93,8 @@ or the Copilot cloud agent assigned to the issue, implement from it alone? Does 
 step, and every remote call a timeout? If it deploys, is rollback one command that has been rehearsed? Approver: a
 second engineer.
 
-**Gate 4, merge.** `scripts/gate-check.sh` passes (the verify workflow runs it on `work/*` pull requests,
-and fails one that is ready for review without a `review.md`). Copilot
+**Gate 4, merge.** `scripts/gate-check.sh` passes (the verify workflow runs it on pull requests from
+`work/*` branches and from the cloud agent, and fails one that is ready for review without a `review.md`). Copilot
 code review has run and every Important finding is fixed or accepted by name in `review.md`. The diff matches
 `plan.md`. No test changed after a bug was reproduced. Enforced by the `main` ruleset: one approval from someone
 other than the last pusher, code owner review for guardrail files, `verify` and `secret-scan` passing.
@@ -120,8 +120,16 @@ customer's technical owner.
 Each session that writes files gets its own git worktree (`git worktree add ../<repo>-NNNN work/NNNN-slug`), so parallel
 sessions can't commit each other's unfinished work. Read-only helpers may share one.
 
-Assign an issue to the cloud agent only after its plan is approved; tell it which work item folder to follow. Its
-pull request goes through Gate 4 like any other, and the engineer who assigned it is its author for review purposes.
+Assign an issue to the cloud agent only after its plan is approved. Choose the `work/NNNN-slug` branch as its base
+branch, so it starts with the approved plan, and tell it which work item folder to follow. The agent works on a branch
+of its own, usually `copilot/...`:
+- Into the `work/NNNN-slug` branch, its pull request is reviewed there. Gate 4 runs when that branch goes to `main`.
+- Into `main`, it passes the same Gate 4 checks as a `work/*` branch. `gate-check.sh` finds the work item from the
+  `docs/work/NNNN-slug/` folder the pull request changes. The engineer runs `/gate` on the agent's branch.
+- A small change needs no plan if its title is `chore: skip-sdlc <reason>`. CI then warns the approver to judge it.
+
+GitHub doesn't run workflows on the agent's pushes until someone clicks **Approve and run workflows**. The engineer who
+assigned the issue is the pull request's author for review purposes.
 
 ## Skills
 

@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 repo="${1:-}"; since="${2:-}"
 [[ "$repo" == */* ]] || { echo "Usage: $0 <owner/repo> [since, YYYY-MM-DD]"; exit 2; }
 command -v gh >/dev/null && command -v jq >/dev/null || { echo "Needs gh and jq."; exit 2; }
+jq() { command jq "$@" | tr -d '\r'; }   # jq on Windows ends lines with CR LF
 prs="$(gh api "repos/$repo/pulls?state=closed&sort=updated&direction=desc&per_page=100")" || { echo "Cannot read pull requests of $repo."; exit 1; }
 
 echo "# Practice check: $repo${since:+, merged since $since}"

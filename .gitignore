@@ -6,3 +6,4 @@
 .sdlc/fix-mode
 .github/copilot/settings.local.json
 .DS_Store
+Thumbs.db

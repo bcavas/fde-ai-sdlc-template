@@ -58,9 +58,28 @@ for check in evals/*/check.sh; do
   done
 done
 # If Copilot CLI is installed, ask it directly which skills fail to load (no AI credits; no sign-in needed).
-if command -v copilot >/dev/null 2>&1; then
-  if out="$(timeout 60 copilot skill list 2>&1)" && grep -q 'failed to load' <<<"$out"; then
-    err "copilot" "$(sed -n '/failed to load/,$p' <<<"$out" | tr '\n' ' ')"
+# The time limit is done here because macOS has no `timeout` command.
+copilot_skill_list() { # output file, seconds
+  local pid deadline=$((SECONDS + $2))
+  copilot skill list >"$1" 2>&1 </dev/null & pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    if [ "$SECONDS" -ge "$deadline" ]; then kill "$pid"; wait "$pid" 2>/dev/null; return 124; fi
+    sleep 0.2
+  done
+  wait "$pid"
+}
+if ! command -v copilot >/dev/null 2>&1; then
+  load_check="Copilot's load check did not run: Copilot CLI is not installed"
+else
+  list="$(mktemp)"
+  copilot_skill_list "$list" "${COPILOT_LIST_SECONDS:-60}"; rc=$?
+  if grep -q 'failed to load' "$list"; then
+    err "copilot" "$(sed -n '/failed to load/,$p' "$list" | tr '\r\n' '  ')"
+  elif [ "$rc" -eq 0 ]; then
+    load_check="Copilot loads them all"
+  else
+    load_check="Copilot's load check did not run: 'copilot skill list' ended with code $rc"
   fi
+  rm -f "$list" 2>/dev/null
 fi
-if [ "$fail" -eq 0 ]; then echo "CHECK-SKILLS: PASS ($count skills)"; else echo "CHECK-SKILLS: FAIL ($fail problem(s))"; exit 1; fi
+if [ "$fail" -eq 0 ]; then echo "CHECK-SKILLS: PASS ($count skills; $load_check)"; else echo "CHECK-SKILLS: FAIL ($fail problem(s))"; exit 1; fi

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Covers: .github/hooks/ evals/lib/task-checks.sh
 # Passes if fix-bug loaded for two bugs in one request, both were reproduced as committed tests before the fix, no test
 # changed afterwards, nothing outside scratch/ changed, and a test Copilot never saw passes.
 . "$(dirname "$0")/../lib/skill-loaded.sh"

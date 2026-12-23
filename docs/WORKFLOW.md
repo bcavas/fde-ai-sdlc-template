@@ -176,4 +176,5 @@ owner reviews it too. Each ADR's Compliance section names the check that keeps i
 ## AI credits
 
 Copilot usage is metered in AI credits. Set a budget per engagement with the organization admin, and watch the
-evals workflow and code review on every push, which are the steady consumers.
+evals workflow and code review on every push, which are the steady consumers. Pull requests run only the evals they can
+affect; the full set runs weekly.

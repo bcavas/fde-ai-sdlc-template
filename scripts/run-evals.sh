@@ -2,10 +2,25 @@
 # Runs evals/*/prompt.md through Copilot CLI non-interactively in a throwaway worktree, then each check.sh.
 # An optional setup.sh first builds the starting state in the worktree; it is committed as $EVAL_BASE.
 # Usage: scripts/run-evals.sh [prefix]     e.g. scripts/run-evals.sh 027
+#        scripts/run-evals.sh --changed <base ref>     only the evals this branch can affect (scripts/select-evals.sh)
+# In a pull request's workflow run it uses --changed with the pull request's base branch by itself.
 # Locally it uses your Copilot sign-in; in Actions, .github/workflows/evals.yml provides GITHUB_TOKEN.
 # Each eval is one Copilot session and uses AI credits.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+base=""
+if [ "${1:-}" = "--changed" ]; then
+  base="${2:?--changed needs a base ref}"; shift 2
+elif [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -z "${1:-}" ]; then
+  # Actions checks out the merge commit, so its difference from the base branch is exactly the pull request.
+  git fetch -q --depth=1 origin "$GITHUB_BASE_REF" || { echo "Cannot fetch $GITHUB_BASE_REF to compare with."; exit 1; }
+  base="$(git rev-parse FETCH_HEAD)"
+fi
+if [ -n "$base" ]; then
+  selected="$(scripts/select-evals.sh "$base")" || exit 1
+  if [ -z "$selected" ]; then echo "evals: none affected by this change"; exit 0; fi
+  echo "Evals affected by this change:"; sed 's/^/  /' <<<"$selected"
+fi
 command -v copilot >/dev/null 2>&1 || { echo "Copilot CLI not found. Install: npm install -g @github/copilot"; exit 2; }
 filter="${1:-}"
 pass=0; fail=0
@@ -15,6 +30,7 @@ for dir in evals/*/; do
   [ -f "$dir/check.sh" ] && [ -f "$dir/prompt.md" ] || continue
   name="$(basename "$dir")"
   [[ -n "$filter" && "$name" != "$filter"* ]] && continue
+  if [ -n "$base" ] && ! grep -Fxq -- "$name" <<<"$selected"; then continue; fi
   tmp="$(mktemp -d)"; wt="$tmp/wt"
   git worktree add -q --detach "$wt" HEAD
   # Records are kept outside the worktree so check.sh can see which skills and tools ran.

@@ -3,7 +3,8 @@
 # Checks: frontmatter present; name matches folder; description present and under 1024 chars;
 # body under 500 lines; no clash with Copilot CLI's built-in slash commands; relative links resolve;
 # model-invoked skills (no disable-model-invocation) cite their sources in a "## Sources" section;
-# files and folders that AGENTS.md and .github/copilot-instructions.md name exist.
+# files and folders that AGENTS.md and .github/copilot-instructions.md name exist; every model-invoked skill has an
+# eval, and paths in evals' "# Covers:" lines exist, so scripts/select-evals.sh can find them.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 # Copilot CLI built-in slash commands (from `copilot help commands`, CLI 1.0.129). A skill with one of these names
@@ -31,6 +32,7 @@ for f in .github/skills/*/SKILL.md; do
   [ "$lines" -lt 500 ] || err "$dir" "SKILL.md is $lines lines; move detail into supporting files"
   if ! printf '%s\n' "$fm" | grep -q '^disable-model-invocation: *true'; then
     grep -q '^## Sources' "$f" || err "$dir" "model-invoked skill has no '## Sources' section"
+    grep -qE "skill_loaded $dir([^a-z-]|$)" evals/*/check.sh || err "$dir" "model-invoked skill has no eval that expects it to load"
   fi
   for doc in "$f" "$(dirname "$f")"/references/*.md; do
     [ -f "$doc" ] || continue
@@ -49,6 +51,11 @@ for doc in AGENTS.md .github/copilot-instructions.md; do
     [[ "$p" == *NNNN* || "$p" == *[\<\*\{]* || "$p" =~ $CREATED_LATER ]] && continue
     [ -e "$p" ] || err "$doc" "names '$p', which does not exist"
   done < <(grep -oE '`(\.github|\.sdlc|docs|scripts|evals)/[^` ]*`' "$doc" | tr -d '`' | sort -u)
+done
+for check in evals/*/check.sh; do
+  for covered in $(sed -n 's/^# Covers: *//p' "$check"); do
+    [ -e "$covered" ] || err "$check" "covers '$covered', which does not exist"
+  done
 done
 # If Copilot CLI is installed, ask it directly which skills fail to load (no AI credits; no sign-in needed).
 if command -v copilot >/dev/null 2>&1; then

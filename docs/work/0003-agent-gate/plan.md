@@ -41,6 +41,11 @@ Several are protected. Benjamin approved the agent changing them in this one pul
 - 2026-12-23: `scripts/run-evals.sh` (edit) now prints Copilot's exit code and error output for a failed eval, and stops
   after three evals in a row where Copilot itself ended with an error. In this pull request's first evals run, the last
   seven failed within seconds of each other with nothing written, and the log did not say why.
+- 2026-12-23: added at Benjamin's request, after the evals used up the Copilot monthly quota: pull requests run only the
+  evals they can affect. New `scripts/select-evals.sh` and `scripts/test-select-evals.sh`; edits to
+  `scripts/run-evals.sh`, `scripts/check-skills.sh`, four `evals/*/check.sh`, `evals/README.md`. `evals.yml` is
+  unchanged, so its weekly and manual runs still cover the full set. Risk: a change to one skill's description can shift
+  when another loads, which now shows up in the weekly run instead of on the pull request.
 
 ## Gate
 - [ ] Another engineer or the Copilot cloud agent could implement from this plan alone

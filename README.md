@@ -72,6 +72,8 @@ scripts/check-skills.sh           skill lint, including Copilot's own load check
 scripts/check-standalone.sh       fails if the repo depends on anything outside itself
 scripts/apply-proposed.sh         a person applies an agent's proposed change to a protected file
 scripts/practice-check.sh         compares merged pull requests with the workflow (for the retro)
+scripts/select-evals.sh           picks the evals a pull request can affect
+scripts/test-select-evals.sh      self-test for that choice (no AI credits)
 scripts/run-evals.sh              agent regression evals with Copilot CLI
 evals/                            44 eval cases
 ```

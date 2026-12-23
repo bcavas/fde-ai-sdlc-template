@@ -34,4 +34,5 @@ R = does the work, A = accountable (one person), C = consulted, I = informed.
 ## AI tools
 - Copilot surfaces in use: <CLI, VS Code, cloud agent, code review>
 - The cloud agent may pick up issues: <yes / no>
+- Copilot CLI local sandbox on engineers' machines: <required / not required, because ...> (`docs/COPILOT-FIT.md`)
 - Customer restrictions on AI tools or models: <none | ...> (also recorded in `AGENTS.md`)

@@ -1,0 +1,70 @@
+# Required status check on every pull request (scripts/apply-settings.sh makes it required on main).
+# Uses Actions minutes only, no AI credits.
+name: verify
+on:
+  pull_request:
+    # ready_for_review re-runs the Gate 4 checks, which need review.md once a pull request is not a draft.
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      # Add your stack's setup step here (setup-node, setup-python, etc.).
+      - name: Verify (build, test, lint from .sdlc/config.env)
+        run: |
+          set +e; scripts/verify.sh; rc=$?
+          # A freshly created repository has no commands yet; that is reported, not failed, until code exists.
+          if [ "$rc" -eq 3 ] && [ -z "$(git ls-files ':!:docs' ':!:evals' ':!:scripts' ':!:.github' ':!:.sdlc' ':!:*.md' ':!:.gitignore')" ]; then
+            echo "::warning::scripts/verify.sh is not configured yet. Fill in .sdlc/config.env."; exit 0
+          fi
+          exit "$rc"
+      - name: Guardrail self-test
+        run: scripts/test-guardrails.sh
+      - name: Skill lint
+        run: |
+          npm install -g @github/copilot >/dev/null 2>&1 || echo "::warning::Copilot CLI not installed; skipping its load check"
+          scripts/check-skills.sh
+      - name: Standalone check
+        run: scripts/check-standalone.sh
+      - name: Gate 4 checks (work item branches)
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'work/')
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+        run: |
+          git fetch -q origin "$BASE_REF"
+          git checkout -q -B "$HEAD_REF"
+          if [ "$DRAFT" = "true" ]; then
+            scripts/gate-check.sh "" "origin/$BASE_REF"
+          else
+            scripts/gate-check.sh --ready "" "origin/$BASE_REF"
+          fi
+
+  secret-scan:
+    # Open-source secret scanning, so the template does not depend on GitHub Secret Protection.
+    # If the organization has Secret Protection, push protection is turned on too (scripts/apply-settings.sh).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          . .sdlc/config.env
+          v="${GITLEAKS_VERSION:?set GITLEAKS_VERSION in .sdlc/config.env}"
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${v}/gitleaks_${v}_linux_x64.tar.gz" | tar -xz gitleaks
+      - name: Scan
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            ./gitleaks git --redact --no-banner --log-opts="origin/${{ github.base_ref }}..HEAD" .
+          else
+            ./gitleaks git --redact --no-banner .
+          fi

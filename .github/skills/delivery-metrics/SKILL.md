@@ -24,6 +24,15 @@ Generic practice, in our own words, drawn from *Software Architecture Metrics* (
 - Gate 5 adds the security team's review time to lead time. Show it as its own segment so it is discussed with
   the security team on evidence, not anecdote.
 
+## Practice check
+Metrics show how fast work moves, not whether the gates were real. In the retro, and once partway through an
+engagement longer than about a month, compare practice with `docs/WORKFLOW.md`:
+1. Run `scripts/practice-check.sh <owner/repo> [since]`. It lists merged pull requests with time to merge, human
+   approvals and missing `review.md` files, and counts recorded lessons.
+2. Read the "Metrics" and "Deviations" sections of the merged plans, and ask the team what they worked around.
+3. Write `docs/engagement/practice-review-<date>.md`: what matched, what didn't, and one change for each gap. Prefer
+   a check over a reminder. A pull request merged minutes after opening is a question to ask, not a verdict.
+
 ## Watch for
 - Comparing teams or engagements with different contexts as if the numbers were a league table.
 - Counting deploys to non-production environments.

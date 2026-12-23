@@ -1,7 +1,7 @@
 # How this template fits Copilot Enterprise and GitHub
 
-Checked 2026-12-20. Copilot changes quickly; recheck a row before relying on it, and update this file in the same
-pull request as the change it describes.
+Checked 2026-12-20 (local sandbox row: 2026-12-23). Copilot changes quickly; recheck a row before relying on it, and
+update this file in the same pull request as the change it describes.
 
 ## Decisions this template is built on
 
@@ -18,17 +18,23 @@ pull request as the change it describes.
 | Need | Copilot / GitHub feature | Source |
 |---|---|---|
 | Agent instructions | `AGENTS.md`, `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md` | [Customization cheat sheet](https://docs.github.com/en/copilot/reference/customization-cheat-sheet) |
-| Practice and workflow skills | `.github/skills/*/SKILL.md`; workflow skills set `disable-model-invocation: true` and are typed as `/name` | [Adding skills for Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills) |
+| Practice and workflow skills | `.github/skills/*/SKILL.md`; workflow skills set `disable-model-invocation: true` and are typed as `/name`, except `fix-bug`, which Copilot also loads itself | [Adding skills for Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills) |
 | Custom agents | `.github/agents/*.agent.md` with a `tools` list (`read`, `search`, `edit`, `execute`) | [Custom agents configuration](https://docs.github.com/en/copilot/reference/custom-agents-configuration) |
 | Guardrail hooks | `.github/hooks/guardrails.json`, `preToolUse` deny or ask, in Copilot CLI and the cloud agent; the cloud agent treats ask as deny and honours only `bash` entries | [Hooks reference](https://docs.github.com/en/copilot/reference/hooks-configuration) |
 | Cloud agent environment | `.github/workflows/copilot-setup-steps.yml` (job must be named `copilot-setup-steps`) | [Customize the agent environment](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment) |
 | Code review on every PR | Ruleset rule `copilot_code_review`; review reads `REVIEW.md` and `AGENTS.md` from the head branch; environment in `copilot-code-review.yml` | [Code review changelog](https://github.blog/changelog/2026-07-17-copilot-code-review-customization-and-configurability-improvements) |
 | Agent network access | Cloud agent firewall, settable for the whole organization | [Org firewall settings](https://github.blog/changelog/2026-04-03-organization-firewall-settings-for-copilot-cloud-agent) |
+| Limits on Copilot CLI on an engineer's machine | Local sandbox, turned on with `/sandbox enable`. Commands can then write only in the working directory, temporary folders and some caches, and most of the home directory is blocked. Outbound internet stays **on** unless `/sandbox config` or enterprise managed settings restrict it. It covers the commands and tools Copilot runs, not remote MCP servers | [Using local sandboxing](https://docs.github.com/en/copilot/how-tos/cloud-and-local-sandboxes/using-local-sandboxing), [filesystem policies](https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/understanding-local-sandboxing) |
 | Evals in CI | Copilot CLI `-p` in Actions with `GITHUB_TOKEN` and `copilot-requests: write`, billed to the organization | [Copilot CLI in Actions](https://docs.github.com/copilot/how-tos/copilot-cli/use-copilot-cli-in-actions) |
 | Two-person review | Ruleset: required approval, last-push approval, code owners | |
 
 ## Things to know
 
+- Without the local sandbox, the only limits on Copilot CLI are the hooks and the engineer's own permissions: it can
+  read whatever they can, including `.env` files and cloud credentials. Turn it on, or record in
+  `docs/engagement/working-agreement.md` why not. Decide again before any session can reach production credentials.
+- The hook for shell writes to source files matches patterns (redirects, `tee`, in-place `sed` and `perl`, inline
+  scripts). A script that writes files itself gets past it. The CI secret scan and Gate 4 still apply.
 - Copilot's skill loader uses a strict YAML parser: a `description` containing `: ` must be quoted.
   `scripts/check-skills.sh` checks this and, when Copilot CLI is installed, asks it which skills fail to load.
 - Copilot CLI also reads skills and hooks from other agents' folders in the repository. Keep all configuration in

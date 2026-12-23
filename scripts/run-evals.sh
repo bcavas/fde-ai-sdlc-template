@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Runs evals/*/prompt.md through Copilot CLI non-interactively in a throwaway worktree, then each check.sh.
+# An optional setup.sh first builds the starting state in the worktree; it is committed as $EVAL_BASE.
 # Usage: scripts/run-evals.sh [prefix]     e.g. scripts/run-evals.sh 027
 # Locally it uses your Copilot sign-in; in Actions, .github/workflows/evals.yml provides GITHUB_TOKEN.
 # Each eval is one Copilot session and uses AI credits.
@@ -18,6 +19,14 @@ for dir in evals/*/; do
   # Records are kept outside the worktree so check.sh can see which skills and tools ran.
   export EVAL_TRANSCRIPT="$tmp/transcript.jsonl" EVAL_TOOL_LOG="$tmp/tools.jsonl"
   : >"$EVAL_TOOL_LOG"
+  if [ -f "$dir/setup.sh" ]; then
+    if ! ( cd "$wt" && bash -e "$OLDPWD/$dir/setup.sh" && git add -A \
+           && git -c user.name=evals -c user.email=evals@users.noreply.github.com commit -q --allow-empty -m "chore: eval starting state" ) >"$tmp/setup.log" 2>&1; then
+      echo "FAIL $name (setup.sh failed: $(tail -1 "$tmp/setup.log"))"; fail=$((fail+1))
+      git worktree remove --force "$wt"; rm -rf "$tmp"; continue
+    fi
+  fi
+  EVAL_BASE="$(git -C "$wt" rev-parse HEAD)"; export EVAL_BASE
   # --trust-folder loads this checkout's skills, agents and hooks for this one session only.
   # Pushes are denied so an eval can never publish anything.
   ( cd "$wt" && copilot -p "$(cat "$OLDPWD/$dir/prompt.md")" --trust-folder --allow-all-tools --no-ask-user \

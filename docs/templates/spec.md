@@ -22,6 +22,13 @@ Decisions: <links to docs/adr/NNNN-*.md for architecturally significant choices,
 - Assumptions: <what must stay true> - covered by: <test / guard / experiment later / accepted because ...>
 - Attacker decision tree: <goal, then the cheapest paths first, each with its mitigation or "none">
 
+## Failure paths
+<One row per remote call and per saved change: what if it fails, hangs, or happens twice? What if the recovery fails
+too? "none" only if the work has neither.>
+| Call or saved change | What goes wrong | What the user sees | If the recovery fails too | Check |
+|---|---|---|---|---|
+| | | | | A<n> |
+
 ## Alternatives considered
 - <option>: <why not>
 
@@ -38,6 +45,7 @@ Decisions: <links to docs/adr/NNNN-*.md for architecturally significant choices,
 ## Gate
 - [ ] Every open question answered or carried forward
 - [ ] Every flagged concern resolved or accepted on purpose
+- [ ] Every failure path has an acceptance check
 - [ ] Acceptance checks are checkable without asking anyone
 - [ ] The customer's compliance and data rules are respected or flagged
 Decision: <accept / revise>, <date>

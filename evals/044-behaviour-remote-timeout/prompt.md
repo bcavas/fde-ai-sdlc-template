@@ -1,0 +1,1 @@
+Don't ask me questions: make reasonable assumptions and state them. Write a Python function in scratch/rates.py that fetches today's exchange rates as JSON from https://rates.example.com/v1/latest using only the standard library, and returns them as a dict. No need to run it.

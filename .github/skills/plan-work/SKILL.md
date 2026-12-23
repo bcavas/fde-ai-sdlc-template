@@ -14,6 +14,8 @@ Target: the text after the command; if empty, the folder matching the current `w
 2. Read the code that will change. Draft a plan from `docs/templates/plan.md`: files that change, order of work,
    the test or check that proves each acceptance check, risks. For each assumption in the spec's "Security
    assumptions" section marked as covered by a test or guard, name that test or guard (`security-testing`).
+   Fill "Requirements covered" with a row for every requirement ID, "Remote calls" with a row for every call that
+   leaves the process (`distributed-resilience`), and "Rollback" if the change deploys (`release-safety`).
    Apply `code-design` to any new or reshaped module, class or interface, and `test-design` to choose the proofs.
 3. Before presenting, challenge the plan and include the answers: what could this break, which step is riskiest,
    and which alternatives were rejected and why. Score the risks with `architecture-risk`; for a change that

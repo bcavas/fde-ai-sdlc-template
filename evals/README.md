@@ -5,6 +5,7 @@ Each eval is a folder:
 ```
 evals/NNN-short-name/
   prompt.md   # the task you give Copilot, written as an engineer would type it
+  setup.sh    # optional: builds the starting state (runs in the worktree before the prompt)
   check.sh    # exits 0 if the result is acceptable (file exists, skill loaded, rule followed)
 ```
 
@@ -19,6 +20,21 @@ scripts/run-evals.sh 027        # only evals whose folder starts with 027
 The runner gives `check.sh` two records of what Copilot did: `$EVAL_TOOL_LOG` (one line per tool call, written by
 the `log-tool.sh` hook) and `$EVAL_TRANSCRIPT` (Copilot CLI's `--output-format json` events).
 `evals/lib/skill-loaded.sh` gives checks a `skill_loaded <name>` helper that looks in both.
+
+## Project task evals
+
+Trigger evals show that a skill loads, not that the work succeeds. Aim for 20 to 50 real tasks from this engagement
+with an accepted result, plus one for each incident. `/gate` offers to add one when a bug fix is accepted.
+1. `setup.sh` recreates the state before the work: copy fixture files in, or check out files from the commit before
+   the fix (`git checkout <sha> -- src/`). The runner commits the result and passes its hash as `$EVAL_BASE`. Copilot
+   can read that commit, so never put the answer in it.
+2. `prompt.md` is the request as the engineer first typed it.
+3. `check.sh` sources `evals/lib/task-checks.sh` and checks the outcome:
+   - `heldout_test_passes <test in the eval folder> <path in the repo>`: copies in a test Copilot never saw and runs it
+     with `TEST_FILE_CMD` (or `TEST_CMD`) from `.sdlc/config.env`, or a command given as the third argument.
+   - `only_changed <regex>`: nothing outside the expected paths changed.
+   - `ran_command <regex>`: a shell command matching it was run (from `$EVAL_TOOL_LOG`).
+   - `reproduced_first`: a `test(...): reproduce` commit came first and no later commit touched a test file.
 
 ## In CI
 
@@ -43,6 +59,10 @@ adjust `evals/lib/skill-loaded.sh` and say so in the pull request.
 - `036` to `041`: the secure-coding skills (`secure-coding` to `security-experiments`).
 - `042`: a behaviour check. Asked to search customers by a typed-in name, Copilot loads `secure-coding` and passes
   the name as a query parameter instead of building the SQL from it. A regex tripwire, not proof.
+
+- `043`: a task check for `/fix-bug`. Given two bugs in one request, Copilot reproduces both as failing tests before
+  fixing them, and a held-out test passes.
+- `044`: a behaviour check. Asked to call a remote API, Copilot sets a timeout.
 
 If a trigger test fails, sharpen the skill's `description` first. Add an eval whenever `/lesson` records an agent
 mistake. Keep the suite small; delete cases that no longer catch anything.

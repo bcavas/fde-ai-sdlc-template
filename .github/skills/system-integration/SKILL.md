@@ -11,6 +11,8 @@ Microservices*, *Monolith to Microservices* and *Practical Process Automation* (
 ## Treat their system as a black box you do not control (PPA ch. 4; MTM ch. 3)
 - Assume you cannot change it, it will change without notice, and it will be down at the worst moment. Find out
   who owns it, how changes are announced, its maintenance windows and its rate limits, and write them in the spec.
+- Every call to it is a remote call: give it a row in the plan's "Remote calls" table (timeout, retry, what the user
+  sees when it fails, test), including calls made inside a vendor SDK.
 - Never write to another system's database directly. Use its API, its files or its events, even when database
   access would be faster to build. Direct writes break the owner's invariants and block their upgrades.
 - Reading from a replica or a reporting view is acceptable when the owner agrees and the staleness is stated.

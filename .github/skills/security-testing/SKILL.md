@@ -40,6 +40,8 @@ reconnects, a dependency times out, a response is malformed or huge. Write them 
 development, not after the first incident.
 
 ## Avoid test theater (SCE ch. 4)
+- A new guard needs a test that feeds it the real bad case, through the real build or pipeline, and sees it fail.
+  Until then you don't know that it can.
 - Coverage numbers are not evidence of security. One integration test that sends a real request with another
   tenant's token proves more than ten unit tests of a helper.
 - Prefer tests that exercise the real middleware, routing and data layer, so a missing decorator or a misordered

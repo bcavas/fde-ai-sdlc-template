@@ -17,4 +17,5 @@ scripts/release-check.sh
 scripts/test-guardrails.sh
 scripts/check-standalone.sh
 scripts/apply-settings.sh
+scripts/apply-proposed.sh
 .sdlc/forbidden-references

@@ -50,6 +50,25 @@ expect "prod deploy asks"          ask   bash-gate.sh "$(bash_ 'npm run deploy:p
 expect "shell write to .sdlc"      ask   bash-gate.sh "$(bash_ 'rm .sdlc/fix-mode')"
 expect "shell write to hooks"      ask   bash-gate.sh "$(bash_ 'sed -i s/x/y/ .github/hooks/guardrails.json')"
 expect "harmless command"          allow bash-gate.sh "$(bash_ 'ls -la')"
+expect "agent applies proposals"   ask   bash-gate.sh "$(bash_ 'yes | scripts/apply-proposed.sh 0002-x')"
+
+# Shell writes to source files (SOURCE_PATH_REGEX), and look-alikes that must stay allowed because the cloud agent
+# refuses whatever asks.
+expect "heredoc into src"          ask   bash-gate.sh "$(bash_ $'cat > src/rules/x.ts <<\'EOF\'\nconst a = 1\nEOF')"
+expect "heredoc after git add"     ask   bash-gate.sh "$(bash_ $'git add -A && cat >src/x.ts <<EOF\na\nEOF')"
+expect "append, absolute path"     ask   bash-gate.sh "$(bash_ "echo x >> $PWD/src/a.ts")"
+expect "sed -i on tests"           ask   bash-gate.sh "$(bash_ "sed -i '' 's|a|b|' ./tests/rules/a.test.ts")"
+expect "perl -pi on src"           ask   bash-gate.sh "$(bash_ "perl -pi -e 's/a/b/' src/a.ts")"
+expect "tee into scripts"          ask   bash-gate.sh "$(bash_ 'echo x | tee -a scripts/run.sh')"
+expect "python script writes src"  ask   bash-gate.sh "$(bash_ $'python3 - <<EOF\nopen("src/a.py", "w").write("x")\nEOF')"
+expect "test output to /dev/null"  allow bash-gate.sh "$(bash_ 'npx vitest run tests/a.test.ts > /dev/null 2>&1')"
+expect "test output to a log"      allow bash-gate.sh "$(bash_ 'npm test -- tests/a.test.ts 2>&1 | tee /tmp/out.log')"
+expect "read src into /tmp"        allow bash-gate.sh "$(bash_ 'grep -rn foo src/ > /tmp/hits.txt')"
+expect "sed without -i"            allow bash-gate.sh "$(bash_ "sed -n '1,20p' src/a.ts")"
+expect "sed -i on docs"            allow bash-gate.sh "$(bash_ "sed -i 's/src/lib/' docs/notes.md")"
+expect "arrow function"            allow bash-gate.sh "$(bash_ "node -e '[1].map(x => src/2)'")"
+expect "python script reads src"   allow bash-gate.sh "$(bash_ $'python3 - <<EOF\nprint(open("src/a.py").read())\nEOF')"
+expect "commit message heredoc"    allow bash-gate.sh "$(bash_ $'git commit -m "$(cat <<EOF\nfix: write > src/x\nEOF\n)"')"
 
 echo "guardrails: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

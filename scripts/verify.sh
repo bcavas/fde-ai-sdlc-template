@@ -5,13 +5,30 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 BUILD_CMD="" TEST_CMD="" LINT_CMD=""
 # A line such as LINT_CMD=npm run lint (no quotes) runs a command instead of setting the variable.
+check_settings() { # file: exits when the shell cannot load it
+  bash -ec ". $1" && return 0
+  echo "VERIFY: FAIL at $1 (one setting per line, with the value in quotes)"
+  exit 1
+}
 if [ -f .sdlc/config.env ]; then
-  if ! bash -ec '. .sdlc/config.env'; then
-    echo "VERIFY: FAIL at .sdlc/config.env (one setting per line, with the value in quotes)"
-    exit 1
-  fi
+  check_settings .sdlc/config.env
   # shellcheck disable=SC1091
   . .sdlc/config.env
+fi
+
+# The template's own commands. Every project made from the template has a copy of that file, so it counts only where
+# origin is the template itself; anywhere else a pass would say nothing about the project's own code.
+if [ -f .sdlc/template-repo.env ]; then
+  check_settings .sdlc/template-repo.env
+  # shellcheck disable=SC1091
+  template_repo="$(. .sdlc/template-repo.env; printf %s "${TEMPLATE_REPO:-}")"
+  origin="$(git remote get-url origin 2>/dev/null)"; origin="${origin%.git}"
+  if [ -n "$template_repo" ]; then
+    # shellcheck disable=SC1091
+    case "$origin" in
+      */"$template_repo"|*:"$template_repo") . .sdlc/template-repo.env ;;
+    esac
+  fi
 fi
 
 ran=0

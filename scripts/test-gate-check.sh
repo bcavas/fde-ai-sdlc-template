@@ -81,6 +81,36 @@ expect "person on another branch"         skip "::warning::" ci ann main false "
 new_repo copilot/fix-crash; commit "Initial plan"; write tests/a.test.ts; commit "test(0005): reproduce crash" "Issue: #5"; write src/base.ts; commit "fix(0005): crash"
 expect "agent, small bug fix"             pass "bug-fix branch" ci Copilot main true "Fix crash"
 
+# The template's own commands: used in its own repository, ignored in every project made from it.
+template_env() { printf '%s\n' "$@" > .sdlc/template-repo.env; }
+verify_at() { # origin URL, or empty for none
+  git remote remove origin 2>/dev/null; [ -n "$1" ] && git remote add origin "$1"
+  scripts/verify.sh
+}
+new_repo work/0006-x; echo 'TEST_CMD=""' > .sdlc/config.env
+template_env 'TEMPLATE_REPO="acme/the-template"' 'TEST_CMD="echo own tests ran"'
+expect "no origin"                        fail "NOT CONFIGURED" verify_at ""
+for url in https://github.com/acme/my-app.git https://github.com/not-acme/the-template https://github.com/acme/the-template-2.git \
+  https://github.com/x-acme/the-template git@github.com:x-acme/the-template.git; do
+  expect "not the template: $url"         fail "NOT CONFIGURED" verify_at "$url"
+done
+for url in https://github.com/acme/the-template https://github.com/acme/the-template.git git@github.com:acme/the-template.git \
+  ssh://git@github.com/acme/the-template.git; do
+  expect "the template: $url"             pass "own tests ran" verify_at "$url"
+done
+approved_item docs/work/0006-x; write docs/work/0006-x/review.md; commit "review(0006): x"
+expect "gate in the template"             pass "GATE-CHECK: PASS" gate --ready
+template_env 'TEMPLATE_REPO="acme/the-template"' 'TEST_CMD="false"'
+expect "the template's own tests fail"    fail "VERIFY: FAIL at test" verify_at https://github.com/acme/the-template
+template_env 'TEST_CMD="echo own tests ran"'
+expect "no repository named"              fail "NOT CONFIGURED" verify_at https://github.com/acme/the-template
+template_env 'TEMPLATE_REPO="acme/the-template"' 'TEST_CMD="unclosed'
+expect "file the shell cannot load"       fail "VERIFY: FAIL at .sdlc/template-repo.env" verify_at https://github.com/acme/the-template
+rm .sdlc/template-repo.env
+expect "file deleted"                     fail "NOT CONFIGURED" verify_at https://github.com/acme/the-template
+template_env 'TEMPLATE_REPO="acme/the-template"' 'TEST_CMD="echo own tests ran"'; echo 'TEST_CMD="echo project tests ran"' > .sdlc/config.env
+expect "a project's own commands"         pass "project tests ran" verify_at https://github.com/acme/my-app
+
 cd "$root" || exit 1
 echo "gate-check: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

@@ -59,6 +59,7 @@ docs/templates/                   intent, spec, plan, ADR, incident, charter, wo
                                   security handoff, security experiment, handover checklist
 docs/engagement/ docs/releases/ docs/runbooks/ docs/adr/ docs/work/ docs/lessons.md
 .sdlc/config.env                  your stack's commands, guardrail patterns, release approvers
+.sdlc/template-repo.env           checks for the template's own repository; ignored in, and safe to delete from, a project
 .sdlc/protected-paths             files Copilot's file tools may not edit
 .sdlc/forbidden-references        references check-standalone.sh refuses
 scripts/verify.sh                 the single "done" check

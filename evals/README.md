@@ -15,6 +15,7 @@ worktree, then runs its `check.sh` inside that worktree. Each eval is one Copilo
 ```
 scripts/run-evals.sh            # all
 scripts/run-evals.sh 027        # only evals whose folder starts with 027
+scripts/run-evals.sh --changed main   # only the evals this branch can affect
 ```
 
 The runner gives `check.sh` two records of what Copilot did: `$EVAL_TOOL_LOG` (one line per tool call, written by
@@ -38,9 +39,17 @@ with an accepted result, plus one for each incident. `/gate` offers to add one w
 
 ## In CI
 
-`.github/workflows/evals.yml` runs the suite with Copilot CLI and the workflow's `GITHUB_TOKEN`, weekly and whenever
-a pull request changes `.github/skills`, `.github/agents`, `.github/hooks`, `AGENTS.md` or `evals/`. It uploads each
-eval's records as an artifact. Usage is billed to the organization, which needs the "Allow use of Copilot CLI
+`.github/workflows/evals.yml` runs evals with Copilot CLI and the workflow's `GITHUB_TOKEN`:
+- **Weekly, and when started by hand:** the full set.
+- **On a pull request** that changes skills, agents, hooks, instructions or evals: only the evals it can affect, chosen
+  by `scripts/select-evals.sh`. A change to one skill can still shift when another loads; the weekly run catches that.
+  Before merging a broad change, such as many skill descriptions, start the full set by hand.
+
+An eval is chosen when its `check.sh` calls `skill_loaded` for a changed skill, or lists a changed path in a
+`# Covers:` line. Add that line to an eval that tests something other than one skill, and run
+`scripts/test-select-evals.sh` after changing the selection.
+
+It uploads each eval's records as an artifact. Usage is billed to the organization, which needs the "Allow use of Copilot CLI
 billed to the organization" policy turned on.
 
 **Prove it once before relying on it.** On the first run, open the artifact for one passing and one failing eval

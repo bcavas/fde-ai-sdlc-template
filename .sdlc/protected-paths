@@ -13,6 +13,8 @@
 .sdlc/config.env
 scripts/verify.sh
 scripts/gate-check.sh
+scripts/ci-gate.sh
+scripts/test-gate-check.sh
 scripts/release-check.sh
 scripts/test-guardrails.sh
 scripts/check-standalone.sh

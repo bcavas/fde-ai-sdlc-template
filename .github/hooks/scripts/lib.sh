@@ -78,6 +78,41 @@ shell_write_targets() {
   done
 }
 
+# Files that rm, mv, cp, chmod and similar commands change, one per line. Copying from a file does not change it, so
+# for cp and ln only the destination counts.
+# COMMAND_PREFIX is what may stand before a command: brackets, quotes, sudo, xargs or git, shell keywords, VAR=value, bash -c.
+COMMAND_PREFIX='[[:space:]({!"`$]'"|'"'|(sudo|xargs|then|do|else|command|env|time|nohup|git)([[:space:]]+-[^[:space:]]+)*[[:space:]]'
+COMMAND_PREFIX="$COMMAND_PREFIX"'|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]|(bash|sh|zsh)[[:space:]]+-[a-z]*c[[:space:]]'
+file_command_targets() {
+  strip_heredocs <<<"$1" | tr ';|&' '\n\n\n' | while IFS= read -r seg; do
+    seg=$(sed -E "s/^($COMMAND_PREFIX)*//" <<<"$seg")
+    grep -Eq '^(/usr)?(/bin/)?(rm|mv|cp|ln|chmod|truncate)([[:space:]]|$)' <<<"$seg" || continue
+    name="${seg%%[[:space:]]*}"; name="${name##*/}"
+    words=()
+    while IFS= read -r w; do
+      w="${w//[\"\'\`()\{\}]/}"
+      case "$w" in ''|-*) ;; *) words+=("$w") ;; esac
+    done < <(tr -s '[:space:]' '\n' <<<"${seg#*[[:space:]]}" | grep -vE '^[0-9]*[<>]')
+    [ "${#words[@]}" -gt 0 ] || continue
+    last="${words[${#words[@]}-1]}"
+    case "$name" in
+      cp|ln) printf '%s\n' "$last" ;;
+      *) printf '%s\n' "${words[@]}" ;;
+    esac
+    # Copying or moving into a folder writes a file of the same name there.
+    case "$name" in cp|ln|mv)
+      if [[ "$last" == */ ]] || [ -d "$PROJECT_DIR/${last#"$PROJECT_DIR"/}" ]; then
+        for w in "${words[@]}"; do printf '%s/%s\n' "${last%/}" "$(basename -- "$w")"; done
+      fi ;;
+    esac
+  done | while IFS= read -r p; do
+    case "$p" in "$PROJECT_DIR"/*) p="${p#"$PROJECT_DIR"/}" ;; esac
+    p="${p#./}"
+    case "$p" in ''|/*|'~'*) continue ;; esac
+    printf '%s\n' "$p"
+  done
+}
+
 # Paths quoted inside a script passed to an interpreter (python3 - <<EOF, node -e "...") that also writes files.
 inline_script_paths() {
   grep -Eq '(^|[[:space:];&|/])(python[0-9.]*|node|ruby|perl)[[:space:]]([^|]*[[:space:]])?(-[ceE]?([[:space:]]|$)|<<)' <<<"$1" || return 0

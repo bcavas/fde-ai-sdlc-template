@@ -19,7 +19,7 @@ anyone's memory. See [docs/COPILOT-FIT.md](docs/COPILOT-FIT.md) for what runs wh
    It sets the `main` ruleset, the `production` environment and any security add-ons your organization has, and
    lists the Copilot policies an organization admin must set by hand.
    Put a format check in `LINT_CMD` too, and your source folders in `SOURCE_PATH_REGEX`.
-5. Run `scripts/test-guardrails.sh` (0 failed) and `scripts/verify.sh` (ends in `VERIFY: PASS` once configured).
+5. Run `scripts/test-guardrails.sh` and `scripts/test-gate-check.sh` (0 failed) and `scripts/verify.sh` (ends in `VERIFY: PASS` once configured).
 6. In Copilot CLI, run `/kickoff <customer and engagement>` to write the charter and working agreement (Gate 0).
 7. Add your stack's setup to `.github/workflows/copilot-setup-steps.yml` and `verify.yml`, and the real deploy step
    to `release.yml`.
@@ -63,6 +63,8 @@ docs/engagement/ docs/releases/ docs/runbooks/ docs/adr/ docs/work/ docs/lessons
 .sdlc/forbidden-references        references check-standalone.sh refuses
 scripts/verify.sh                 the single "done" check
 scripts/gate-check.sh             deterministic Gate 4 checks
+scripts/ci-gate.sh                decides which pull requests need them (run by the verify workflow)
+scripts/test-gate-check.sh        self-test for both, on throwaway repositories (no AI credits)
 scripts/release-check.sh          Gate 5 check of the security handoff
 scripts/apply-settings.sh         rulesets, environment, security add-ons; admin checklist
 scripts/test-guardrails.sh        self-test for the hooks (no AI credits)
@@ -70,6 +72,8 @@ scripts/check-skills.sh           skill lint, including Copilot's own load check
 scripts/check-standalone.sh       fails if the repo depends on anything outside itself
 scripts/apply-proposed.sh         a person applies an agent's proposed change to a protected file
 scripts/practice-check.sh         compares merged pull requests with the workflow (for the retro)
+scripts/select-evals.sh           picks the evals a pull request can affect
+scripts/test-select-evals.sh      self-test for that choice (no AI credits)
 scripts/run-evals.sh              agent regression evals with Copilot CLI
 evals/                            44 eval cases
 ```

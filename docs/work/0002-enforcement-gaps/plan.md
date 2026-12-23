@@ -67,6 +67,8 @@ Other files, changed directly.
 - 2026-12-23: replaced the check of eval `042`, which failed in the pull request's first evals run although `secure-coding`
   loaded. Its patterns read one line at a time, so they rejected a safe `execute()` call written over several lines and
   accepted an f-string query written over several lines. `query_check.py` parses the file instead.
+- 2026-12-23: pull request 2 was merged before the protected files were applied. With Benjamin's one-time approval the
+  agent applied them, unchanged from `proposed/`, in a follow-up pull request that Benjamin reviews.
 
 ## Gate
 - [ ] Another engineer or the Copilot cloud agent could implement from this plan alone

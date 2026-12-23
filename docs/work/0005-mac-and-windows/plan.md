@@ -1,7 +1,7 @@
 # Plan: Make the template work on macOS and Windows
 
 Author: Claude, prepared for Benjamin. From: his request of 2026-12-23.
-Status: built, awaiting approval of the protected files. No separate intent or spec: this is template work.
+Status: built, awaiting review. Benjamin approved the protected files for this pull request only (2026-12-23). No separate intent or spec: this is template work.
 
 ## Why
 Engineers use Macs and Windows machines. What was wrong:
@@ -40,7 +40,8 @@ Protected:
 ## Tests and proof
 - `scripts/verify.sh` ends in `VERIFY: PASS` on Linux. The self-tests also pass under Bash 3.2, the version macOS has.
 - With the old hooks, 29 of the new guardrail cases fail.
-- `os-tests` on macOS and Windows: <result>
+- `os-tests`: every self-test passed on GitHub's macOS and Windows machines on 2026-12-23 (guardrails 105 and 109). On
+  Windows they ran from Windows PowerShell 5.1, and four cases start a hook the way Copilot does.
 - Copilot CLI on a real Windows machine: not tested. An engineer should ask it to edit `.sdlc/config.env` and to run
   `Remove-Item .sdlc\config.env`; the first must be refused and the second must ask.
 

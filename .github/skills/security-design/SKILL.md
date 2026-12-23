@@ -19,7 +19,7 @@ A short pass for any change that adds an entry point, a trust boundary or sensit
 3. **Find threats with STRIDE** at each boundary: Spoofing identity, Tampering with data, Repudiation (no audit
    trail), Information disclosure, Denial of service, Elevation of privilege.
 4. **Rate** each by impact and likelihood (`architecture-risk`), mitigate the high ones, accept the rest on purpose.
-5. **Validate:** each mitigation has a test or check.
+5. **Validate:** each mitigation has a test or check. A new guard needs a test that feeds it the real bad case, through the real build or pipeline, and sees it fail.
 Then do the `security-assumptions` pass for the critical functions the change touches: STRIDE finds threat types,
 the decision tree finds the attacker's cheapest path.
 For public HTTP APIs, also walk the OWASP API Security Top 10 (broken object-level authorization is the most

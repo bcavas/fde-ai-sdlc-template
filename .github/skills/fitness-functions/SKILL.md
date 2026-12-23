@@ -21,7 +21,9 @@ Ranked by value for a small project:
    ones; only one module talks to each external service.
 3. **Contract checks:** public API or event schemas match the published contract.
 4. **Budgets:** function complexity, module size, bundle size, query count per request, p99 latency in a smoke test.
-5. **Operational checks** (only once deployed): health endpoints, a restore drill, error-rate alerts (FSS ch. 16).
+5. **Timeouts on remote calls:** flag HTTP calls with no timeout or abort signal, and SDK clients created without one.
+   A text check misses calls hidden inside an SDK, so the plan's "Remote calls" table lists those.
+6. **Operational checks** (only once deployed): health endpoints, a restore drill, error-rate alerts (FSS ch. 16).
 
 ## Classify it (BEA ch. 2; SAM ch. 2)
 - **Atomic or holistic:** one characteristic in isolation (a cycle check) or several together (latency under load
@@ -45,6 +47,8 @@ Ranked by value for a small project:
   enforces it. Do not change `verify.sh` or `config.env` for this; they are protected for a reason.
 - Prefer an established analyser for the stack (for example an import-linter, dependency-cruiser, ArchUnit-style
   library or the compiler's module system) over a hand-written grep. Use the simplest thing that fails loudly.
+- **See it fail.** A new guard needs a test that feeds it the real bad case, through the real build or pipeline, and sees it fail.
+  A check that has only ever passed may be unable to fail: a marker it searches for can be stripped by the bundler.
 - Make the failure message say which rule broke and which ADR or spec line it protects.
 - Keep fast, narrow checks (one rule each) in the `verify.sh` path. Run slow, broad ones (load tests, restore
   drills) before a release, and say so in the spec's proof column.

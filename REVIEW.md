@@ -12,7 +12,8 @@ Run six passes and tag each finding with its pass:
   new package exists, is pinned and was scanned, and any open advisory is triaged (`dependency-safety`); negative
   tests for every new entry point, including another user's or tenant's record (`security-testing`); workflow
   changes use least-privilege tokens, pinned actions and no untrusted input in scripts (`pipeline-security`); the
-  spec's security assumptions still hold after this diff (`security-assumptions`).
+  spec's security assumptions still hold after this diff (`security-assumptions`). A new guard needs a test that
+  feeds it the real bad case, through the real build or pipeline, and sees it fail.
 - **Customer:** the change respects the customer's compliance and data rules in
   `docs/engagement/working-agreement.md`: no production data in fixtures or logs, data stays in the agreed regions,
   nothing that would block the handover (a dependency on our organization's accounts, secrets or services).
@@ -53,7 +54,7 @@ input into a workflow script.
 Report at most five nits; summarise the rest as a count.
 
 ## Always flag
-- Any change to a test file in a bug-fix branch.
+- Any change to a test file in a bug-fix branch, outside a `test(NNNN): reproduce` commit.
 - Any change to `.github/` (skills, agents, hooks, workflows, CODEOWNERS), `.sdlc/`, `AGENTS.md` or `REVIEW.md`
   (agent configuration and guardrails: say what behaviour it changes).
 - A pull request whose author also approved its intent, spec or plan.

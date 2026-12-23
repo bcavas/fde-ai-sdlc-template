@@ -18,6 +18,7 @@ anyone's memory. See [docs/COPILOT-FIT.md](docs/COPILOT-FIT.md) for what runs wh
 4. Run `scripts/apply-settings.sh <owner/repo>` to see the settings it will apply, then again with `--apply`.
    It sets the `main` ruleset, the `production` environment and any security add-ons your organization has, and
    lists the Copilot policies an organization admin must set by hand.
+   Put a format check in `LINT_CMD` too, and your source folders in `SOURCE_PATH_REGEX`.
 5. Run `scripts/test-guardrails.sh` (0 failed) and `scripts/verify.sh` (ends in `VERIFY: PASS` once configured).
 6. In Copilot CLI, run `/kickoff <customer and engagement>` to write the charter and working agreement (Gate 0).
 7. Add your stack's setup to `.github/workflows/copilot-setup-steps.yml` and `verify.yml`, and the real deploy step
@@ -67,8 +68,10 @@ scripts/apply-settings.sh         rulesets, environment, security add-ons; admin
 scripts/test-guardrails.sh        self-test for the hooks (no AI credits)
 scripts/check-skills.sh           skill lint, including Copilot's own load check
 scripts/check-standalone.sh       fails if the repo depends on anything outside itself
+scripts/apply-proposed.sh         a person applies an agent's proposed change to a protected file
+scripts/practice-check.sh         compares merged pull requests with the workflow (for the retro)
 scripts/run-evals.sh              agent regression evals with Copilot CLI
-evals/                            35 eval cases
+evals/                            44 eval cases
 ```
 
 ## Guardrails
@@ -78,7 +81,7 @@ evals/                            35 eval cases
 | `protect-paths.sh` hook | Copilot edits a file | Denies edits to anything in `.sdlc/protected-paths` |
 | `block-secrets.sh` hook | Copilot writes content | Denies likely API keys, tokens and private keys |
 | `guard-tests.sh` hook | Copilot edits a test while `.sdlc/fix-mode` exists | Denies it, so a fix can't weaken its test |
-| `bash-gate.sh` hook | Copilot runs a shell command | Asks (CLI) or refuses (cloud agent) pushes to `main`, force pushes, production deploys and shell writes to guardrail files |
+| `bash-gate.sh` hook | Copilot runs a shell command | Asks (CLI) or refuses (cloud agent) pushes to `main`, force pushes, production deploys and shell writes to guardrail or source files |
 | `main` ruleset | Every merge | Pull request with a human approval not from the last pusher, code owners, `verify` and `secret-scan` green |
 | `production` environment | Every deploy | Release approver must approve; self-review blocked; `release-check.sh` must pass |
 | Copilot cloud agent validation | Agent pull requests | CodeQL, dependency check and secret scanning, no security licence needed |
@@ -87,6 +90,10 @@ evals/                            35 eval cases
 Hooks are a strong default, not a sandbox: a determined shell command can get around pattern checks, and hooks
 fail open on timeout. The rulesets and the environment are the hard controls. The hooks need `jq`; without it they
 deny every file edit.
+
+On an engineer's machine the real limit is Copilot CLI's local sandbox, which is off until someone runs
+`/sandbox enable`. Decide with the team whether to require it, and record that in the working agreement
+([docs/COPILOT-FIT.md](docs/COPILOT-FIT.md)).
 
 ## AI credits
 

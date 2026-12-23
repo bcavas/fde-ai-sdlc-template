@@ -29,6 +29,12 @@ Work through this list and write a case for each one that applies:
 7. **Compatibility:** old data formats, previous API versions, migrations, if they apply.
 8. **Near past bugs:** defects cluster. When you find one, add tests around it, not only for it.
 
+## Where expected values come from
+- Write expected values from the spec, or the source it cites, **before** running the code. Values copied from the
+  code's own output only prove that it does what it does.
+- If there are too many to write by hand and you must generate them, have a sample checked against the source by
+  someone who has not seen the output, and record the sample and its result in `plan.md`.
+
 ## Clean tests (Clean Code ch. 9)
 - **Test code is production code.** Keep it readable; dirty tests get deleted, then the code rots.
 - **One concept per test,** named for the behaviour it checks (`rejects_expired_token`), arranged as

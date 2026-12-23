@@ -2,7 +2,8 @@
 # Lints .github/skills/*/SKILL.md. Deterministic, no AI credits. Exits non-zero on any failure.
 # Checks: frontmatter present; name matches folder; description present and under 1024 chars;
 # body under 500 lines; no clash with Copilot CLI's built-in slash commands; relative links resolve;
-# model-invoked skills (no disable-model-invocation) cite their sources in a "## Sources" section.
+# model-invoked skills (no disable-model-invocation) cite their sources in a "## Sources" section;
+# files and folders that AGENTS.md and .github/copilot-instructions.md name exist.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 # Copilot CLI built-in slash commands (from `copilot help commands`, CLI 1.0.129). A skill with one of these names
@@ -39,6 +40,15 @@ for f in .github/skills/*/SKILL.md; do
       [ -e "$(dirname "$doc")/$target" ] || err "$dir" "broken link '$link' in $(basename "$doc")"
     done < <(grep -oE '\]\([^)#:]+(#[^)]*)?\)' "$doc" | sed -E 's/^\]\(//; s/\)$//')
   done
+done
+# Instructions that name a missing file mislead every session. Exceptions: files a workflow step creates later.
+CREATED_LATER='^(\.sdlc/fix-mode|docs/engagement/working-agreement\.md)$'
+for doc in AGENTS.md .github/copilot-instructions.md; do
+  [ -f "$doc" ] || continue
+  while IFS= read -r p; do
+    [[ "$p" == *NNNN* || "$p" == *[\<\*\{]* || "$p" =~ $CREATED_LATER ]] && continue
+    [ -e "$p" ] || err "$doc" "names '$p', which does not exist"
+  done < <(grep -oE '`(\.github|\.sdlc|docs|scripts|evals)/[^` ]*`' "$doc" | tr -d '`' | sort -u)
 done
 # If Copilot CLI is installed, ask it directly which skills fail to load (no AI credits; no sign-in needed).
 if command -v copilot >/dev/null 2>&1; then

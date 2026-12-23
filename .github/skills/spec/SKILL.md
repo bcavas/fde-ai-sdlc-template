@@ -20,6 +20,9 @@ Target: the text after the command; if empty, the folder matching the current `w
    (`architecture-decisions`) for each significant choice and link it from the Design section.
 4. Write `spec.md` next to the intent from `docs/templates/spec.md`:
    - Every requirement traces to the intent.
+   - No requirement hides two behind "and" or "or"; split it (R1a, R1b).
+   - Fill "Failure paths" for every remote call and saved change, including a failure of the recovery itself. Each
+     one gets an acceptance check.
    - Every acceptance check can be verified by a command, test or screenshot without asking anyone.
    - Under "Flagged concerns", list anything that conflicts with a constraint, the customer's compliance rules, a
      skill or sound practice, and anything you are unsure of. Prefer flagging over guessing.

@@ -9,12 +9,15 @@ Real commands live in `.sdlc/config.env`. Fill them in on day one.
 ## Verifying your work
 - Run `scripts/verify.sh` before reporting any task complete, and paste the last lines of its output.
 - If a test fails, fix the code, not the test. Never skip, delete or weaken a failing test.
+- Fixing a bug, a review finding or a batch of them → `fix-bug`: one failing test each, committed before any fix.
 - For UI work, compare against the mock or screenshot in `spec.md` and iterate.
 
 ## How work flows here
 - Follow `docs/WORKFLOW.md`. Work items live in `docs/work/NNNN-slug/` and each has a GitHub issue.
 - For anything beyond a trivial change, work from an approved `plan.md`. Approved means a second engineer
   approved it: the author never approves their own intent, spec, plan, ADR or pull request.
+- Use the edit and create tools, not the shell, for every file under version control: the hooks that catch secrets,
+  locked tests and formatting only see those tools.
 - If implementation departs from `plan.md`, update its "Deviations" section in the same commit.
 - One branch per work item: `work/NNNN-slug`. Changes reach `main` only through a reviewed pull request.
 - Never deploy to production from a session. Production is deployed by `.github/workflows/release.yml` after
@@ -57,7 +60,9 @@ Decisions are recorded in `docs/adr/`; read the relevant ADR before changing wha
 
 ## Guardrails (enforced by hooks in .github/hooks and by GitHub settings)
 - Edits to paths in `.sdlc/protected-paths` (guardrails, workflows, CODEOWNERS and the check scripts) are blocked.
+  To propose one, put a tested version in `docs/work/<item>/proposed/<same path>`; a person applies it with
+  `scripts/apply-proposed.sh`.
 - Writes containing likely secrets are blocked.
 - While `.sdlc/fix-mode` exists, edits to test files are blocked.
-- Pushes to `main`, force pushes and production deploy commands ask first in Copilot CLI and are refused in the
-  cloud agent. Branch rulesets reject direct pushes to `main` in any case.
+- Pushes to `main`, force pushes, production deploys and shell writes to source files ask first in
+  Copilot CLI and are refused in the cloud agent. Branch rulesets reject direct pushes to `main` in any case.

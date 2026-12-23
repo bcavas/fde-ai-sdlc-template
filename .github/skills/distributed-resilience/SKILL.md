@@ -16,7 +16,8 @@ inside one process use `error-handling`; this skill covers what changes once a c
   timestamps from different nodes without accepting that they drift.
 
 ## Every remote call (FSS ch. 3, 9)
-1. **Set a timeout.** Never wait forever. Base it on the dependency's observed p99, not a guess.
+1. **Set a timeout.** Never wait forever. Check SDK clients too: some default to none. List each call in the plan's
+   "Remote calls" table. Base it on the dependency's observed p99, not a guess.
 2. **Retry only what is safe to repeat,** a few times, with exponential backoff, plus random jitter (common practice beyond the book) so clients don't
    retry in lockstep. Do not retry validation or auth errors.
 3. **Make state-changing operations idempotent.** The client sends a unique idempotency key; the server records

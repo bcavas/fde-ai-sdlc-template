@@ -10,8 +10,14 @@ if not defined GIT_CORE goto :missing
 set "GIT_BASH=%GIT_CORE%/../../../bin/bash.exe"
 if not exist "%GIT_BASH%" goto :missing
 rem The first argument may be typed with backslashes, as tab completion does.
-"%GIT_BASH%" -c "f=${1//\\//}; shift; exec bash \"$f\" \"$@\"" sh %*
+set "SH_SCRIPT=%~1"
+if not defined SH_SCRIPT goto :usage
+set "SH_SCRIPT=%SH_SCRIPT:\=/%"
+"%GIT_BASH%" -c "shift; exec bash \"$SH_SCRIPT\" \"$@\"" sh %*
 exit /b %ERRORLEVEL%
+:usage
+echo Usage: scripts\sh.cmd scripts/verify.sh [arguments] 1>&2
+exit /b 2
 :missing
 echo scripts\sh.cmd: cannot find Git Bash. Install Git for Windows: winget install Git.Git 1>&2
 exit /b 2

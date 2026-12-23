@@ -40,14 +40,20 @@ jobs:
       - name: Install Copilot CLI (for its own skills check)
         run: npm install -g @github/copilot
       - name: Portability check
+        if: ${{ !cancelled() }}   # show every problem in one run
         run: ${{ matrix.run }} scripts/check-portable.sh
       - name: Skill lint
+        if: ${{ !cancelled() }}
         run: ${{ matrix.run }} scripts/check-skills.sh
       - name: Skill lint self-test
+        if: ${{ !cancelled() }}
         run: ${{ matrix.run }} scripts/test-check-skills.sh
       - name: Guardrail self-test
+        if: ${{ !cancelled() }}
         run: ${{ matrix.run }} scripts/test-guardrails.sh
       - name: Gate 4 self-test
+        if: ${{ !cancelled() }}
         run: ${{ matrix.run }} scripts/test-gate-check.sh
       - name: Eval choice self-test
+        if: ${{ !cancelled() }}
         run: ${{ matrix.run }} scripts/test-select-evals.sh

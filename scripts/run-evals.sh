@@ -9,6 +9,7 @@ cd "$(dirname "$0")/.."
 command -v copilot >/dev/null 2>&1 || { echo "Copilot CLI not found. Install: npm install -g @github/copilot"; exit 2; }
 filter="${1:-}"
 pass=0; fail=0
+stopped_in_a_row=0   # evals in a row where Copilot itself stopped with an error
 keep="${EVAL_KEEP_DIR:-}"   # set to a folder to keep each eval's records (the CI workflow uploads them)
 for dir in evals/*/; do
   [ -f "$dir/check.sh" ] && [ -f "$dir/prompt.md" ] || continue
@@ -30,10 +31,20 @@ for dir in evals/*/; do
   # --trust-folder loads this checkout's skills, agents and hooks for this one session only.
   # Pushes are denied so an eval can never publish anything.
   ( cd "$wt" && copilot -p "$(cat "$OLDPWD/$dir/prompt.md")" --trust-folder --allow-all-tools --no-ask-user \
-      --deny-tool='shell(git push)' --output-format json >"$EVAL_TRANSCRIPT" 2>"$tmp/stderr.log" )
-  if ( cd "$wt" && bash "$OLDPWD/$dir/check.sh" ); then echo "PASS $name"; pass=$((pass+1)); else echo "FAIL $name"; fail=$((fail+1)); fi
+      --deny-tool='shell(git push)' --output-format json >"$EVAL_TRANSCRIPT" 2>"$tmp/stderr.log" ); rc=$?
+  if ( cd "$wt" && bash "$OLDPWD/$dir/check.sh" ); then echo "PASS $name"; pass=$((pass+1)); else
+    echo "FAIL $name"; fail=$((fail+1))
+    # Say whether Copilot stopped (credits, rate limit, sign-in, outage) or finished and did the wrong thing.
+    echo "  copilot exit code $rc; last error output: $(tail -c 600 "$tmp/stderr.log" | tr '\n' ' ')"
+    jq -Rrc 'fromjson? | select((.type // "") | tostring | test("error|abort"; "i"))' "$EVAL_TRANSCRIPT" 2>/dev/null | tail -2 | cut -c1-600 | sed 's/^/  event: /'
+  fi
+  if [ "$rc" -eq 0 ]; then stopped_in_a_row=0; else stopped_in_a_row=$((stopped_in_a_row+1)); fi
   if [ -n "$keep" ]; then mkdir -p "$keep/$name" && cp "$tmp"/*.jsonl "$tmp/stderr.log" "$keep/$name/" 2>/dev/null; fi
   git worktree remove --force "$wt"; rm -rf "$tmp"
+  if [ "$stopped_in_a_row" -ge 3 ]; then
+    echo "Stopping: Copilot ended with an error in 3 evals in a row, so the rest would say nothing about the skills."
+    break
+  fi
 done
 echo "evals: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

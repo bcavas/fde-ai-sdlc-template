@@ -38,7 +38,9 @@ Several are protected. Benjamin approved the agent changing them in this one pul
   now shows a warning on them instead of passing silently.
 
 ## Deviations
-None.
+- 2026-12-23: `scripts/run-evals.sh` (edit) now prints Copilot's exit code and error output for a failed eval, and stops
+  after three evals in a row where Copilot itself ended with an error. In this pull request's first evals run, the last
+  seven failed within seconds of each other with nothing written, and the log did not say why.
 
 ## Gate
 - [ ] Another engineer or the Copilot cloud agent could implement from this plan alone

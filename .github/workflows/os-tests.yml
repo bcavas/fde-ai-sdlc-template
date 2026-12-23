@@ -1,0 +1,57 @@
+# Runs the template's own scripts and hooks on macOS and Windows, the systems engineers use. verify.yml covers Linux.
+# Only when those files change: in private repositories, macOS and Windows minutes cost more than Linux ones.
+# No AI credits. Your project's own commands (.sdlc/config.env) are not run here.
+name: os-tests
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/hooks/**
+      - .github/workflows/os-tests.yml
+      - .sdlc/**
+      - .gitattributes
+      - scripts/**
+permissions:
+  contents: read
+jobs:
+  os-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            shell: bash
+            run: ""
+          # Windows PowerShell 5.1, which every Windows machine has, and the launcher engineers use.
+          - os: windows-latest
+            shell: powershell
+            run: scripts\sh.cmd
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Install Copilot CLI (for its own skills check)
+        run: npm install -g @github/copilot
+      - name: Portability check
+        if: ${{ !cancelled() }}   # show every problem in one run
+        run: ${{ matrix.run }} scripts/check-portable.sh
+      - name: Skill lint
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.run }} scripts/check-skills.sh
+      - name: Skill lint self-test
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.run }} scripts/test-check-skills.sh
+      - name: Guardrail self-test
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.run }} scripts/test-guardrails.sh
+      - name: Gate 4 self-test
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.run }} scripts/test-gate-check.sh
+      - name: Eval choice self-test
+        if: ${{ !cancelled() }}
+        run: ${{ matrix.run }} scripts/test-select-evals.sh

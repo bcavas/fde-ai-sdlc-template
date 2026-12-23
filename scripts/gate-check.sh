@@ -77,7 +77,8 @@ echo "Artifacts:"
 [ -n "$item_problem" ] && [ "$fix_lane" -eq 0 ] && bad "$item_problem"
 if [ "$fix_lane" -eq 1 ]; then
   ok "bug-fix branch: no intent, spec or plan needed"
-  if own_commits --format=%B | grep -Eiq '^(issue|fix(es)?|close[sd]?|refs?):?[[:space:]]+(#|https://[^[:space:]]+/issues/)[0-9]+'; then
+  # Not a pipe: grep -q stops at the first match, git log then ends with an error, and pipefail reports no match.
+  if grep -Eiq '^(issue|fix(es)?|close[sd]?|refs?):?[[:space:]]+(#|https://[^[:space:]]+/issues/)[0-9]+' <<<"$(own_commits --format=%B)"; then
     ok "a commit message links the issue"
   else
     bad "no commit message links the bug's issue (add a line such as 'Issue: #12' to the test or fix commit)"

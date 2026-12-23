@@ -13,6 +13,7 @@
 .sdlc/config.env
 .sdlc/template-repo.env
 scripts/verify.sh
+scripts/sh.cmd
 scripts/gate-check.sh
 scripts/ci-gate.sh
 scripts/test-gate-check.sh

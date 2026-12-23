@@ -4,6 +4,8 @@
 name: os-tests
 on:
   workflow_dispatch:
+  push: # temporary: test before the pull request exists
+    branches: [claude/project-thread-xl7cg7]
   pull_request:
     paths:
       - .github/hooks/**

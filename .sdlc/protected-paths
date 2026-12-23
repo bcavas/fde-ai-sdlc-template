@@ -11,6 +11,7 @@
 .github/CODEOWNERS
 .sdlc/protected-paths
 .sdlc/config.env
+.sdlc/template-repo.env
 scripts/verify.sh
 scripts/gate-check.sh
 scripts/ci-gate.sh

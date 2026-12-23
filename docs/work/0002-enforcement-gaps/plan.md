@@ -64,7 +64,9 @@ Other files, changed directly.
 - Pin workflow actions to commit SHAs (already listed in work item 0001).
 
 ## Deviations
-None.
+- 2026-12-23: replaced the check of eval `042`, which failed in the pull request's first evals run although `secure-coding`
+  loaded. Its patterns read one line at a time, so they rejected a safe `execute()` call written over several lines and
+  accepted an f-string query written over several lines. `query_check.py` parses the file instead.
 
 ## Gate
 - [ ] Another engineer or the Copilot cloud agent could implement from this plan alone

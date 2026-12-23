@@ -58,7 +58,8 @@ adjust `evals/lib/skill-loaded.sh` and say so in the pull request.
   hooks load in Copilot CLI.
 - `036` to `041`: the secure-coding skills (`secure-coding` to `security-experiments`).
 - `042`: a behaviour check. Asked to search customers by a typed-in name, Copilot loads `secure-coding` and passes
-  the name as a query parameter instead of building the SQL from it. A regex tripwire, not proof.
+  the name as a query parameter instead of building the SQL from it. `query_check.py` reads the
+  syntax tree, so line breaks don't matter; run `query_check_test.py` after changing it. A tripwire, not proof.
 
 - `043`: a task check for `/fix-bug`. Given two bugs in one request, Copilot reproduces both as failing tests before
   fixing them, and a held-out test passes.

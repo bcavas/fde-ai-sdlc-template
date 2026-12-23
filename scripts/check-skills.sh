@@ -30,7 +30,7 @@ for f in .github/skills/*/SKILL.md; do
   [[ "$dir" =~ $BUNDLED ]] && err "$dir" "name clashes with a Copilot CLI built-in command"
   lines="$(wc -l < "$f")"
   [ "$lines" -lt 500 ] || err "$dir" "SKILL.md is $lines lines; move detail into supporting files"
-  if ! printf '%s\n' "$fm" | grep -q '^disable-model-invocation: *true'; then
+  if ! grep -q '^disable-model-invocation: *true' <<<"$fm"; then
     grep -q '^## Sources' "$f" || err "$dir" "model-invoked skill has no '## Sources' section"
     grep -qE "skill_loaded $dir([^a-z-]|$)" evals/*/check.sh || err "$dir" "model-invoked skill has no eval that expects it to load"
   fi

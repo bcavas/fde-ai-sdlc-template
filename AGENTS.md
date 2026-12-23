@@ -5,6 +5,7 @@
 ## Commands
 Real commands live in `.sdlc/config.env`. Fill them in on day one.
 - Verify everything: `scripts/verify.sh` (healthy output ends with `VERIFY: PASS`)
+- On Windows, in PowerShell, run every script here through Git Bash: `scripts\sh.cmd scripts/verify.sh`. Never `bash ...`.
 
 ## Verifying your work
 - Run `scripts/verify.sh` before reporting any task complete, and paste the last lines of its output.

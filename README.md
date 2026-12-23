@@ -10,8 +10,8 @@ anyone's memory. See [docs/COPILOT-FIT.md](docs/COPILOT-FIT.md) for what runs wh
 
 1. Click **Use this template** → **Create a new repository**, private, in your organization. Engagement
    repositories live in your organization and are transferred to the customer at handover.
-2. Requirements on each engineer's machine: `git`, `jq`, `bash`, `gh`, and Copilot CLI
-   (`npm install -g @github/copilot`) signed in with an Enterprise seat.
+2. Each engineer sets up their machine (see [Set up your machine](#set-up-your-machine)) and signs in to Copilot CLI
+   with an Enterprise seat.
 3. By hand (these files are protected from agent edits): fill in `.sdlc/config.env` with the build, test, lint and
    format commands and `RELEASE_APPROVERS`; replace `@ENGAGEMENT-LEAD` in `.github/CODEOWNERS`.
    Quote globs so the shell doesn't expand them early, e.g. `TEST_CMD="node --test 'tests/**/*.test.js'"`.
@@ -24,6 +24,24 @@ anyone's memory. See [docs/COPILOT-FIT.md](docs/COPILOT-FIT.md) for what runs wh
 7. Add your stack's setup to `.github/workflows/copilot-setup-steps.yml` and `verify.yml`, and the real deploy step
    to `release.yml`.
 8. Replace this README with the engagement's own.
+
+## Set up your machine
+
+The template works the same on macOS, Windows and Linux. It needs Git, Bash, `jq`, the GitHub CLI and Copilot CLI.
+
+| | Install | Run a script |
+|---|---|---|
+| macOS ([Homebrew](https://brew.sh)) | `brew install git jq gh` and `brew install --cask copilot-cli` | `scripts/verify.sh` |
+| Windows (PowerShell) | `winget install Git.Git jqlang.jq GitHub.cli GitHub.Copilot`, then open a new terminal | `scripts\sh.cmd scripts/verify.sh` |
+| Linux, or Windows with WSL | `git`, `jq` and `gh` from your package manager, and `npm install -g @github/copilot` | `scripts/verify.sh` |
+
+On Windows, put `scripts\sh.cmd` in front of every script this template names. It runs the script with the Bash that
+Git for Windows installs, so nobody needs to leave PowerShell. Don't type `bash scripts/verify.sh` there: `bash` can
+start WSL, which is a separate Linux machine without your tools. With WSL, install everything inside it and keep the
+repository there too.
+
+Check the setup with `scripts/test-guardrails.sh`: it must end with `0 failed`. A repository cloned before
+`.gitattributes` existed can have Windows line endings in it; clone it again.
 
 ## Day-to-day loop
 
@@ -49,7 +67,7 @@ REVIEW.md                         review passes and severity rules (read by Copi
 .github/skills/                   40 practice skills + 9 workflow commands
 .github/agents/                   planner, reviewer, verifier, researcher
 .github/hooks/                    guardrail hooks for Copilot CLI and the cloud agent
-.github/workflows/                verify (required check), evals, release (Gate 5),
+.github/workflows/                verify (required check), os-tests (macOS and Windows), evals, release (Gate 5),
                                   copilot-setup-steps, copilot-code-review
 .github/CODEOWNERS                engagement lead reviews agent configuration and guardrails
 .github/ISSUE_TEMPLATE/           work item issue form
@@ -58,11 +76,13 @@ docs/COPILOT-FIT.md               how the template maps onto Copilot Enterprise 
 docs/templates/                   intent, spec, plan, ADR, incident, charter, working agreement,
                                   security handoff, security experiment, handover checklist
 docs/engagement/ docs/releases/ docs/runbooks/ docs/adr/ docs/work/ docs/lessons.md
+.gitattributes                    the same line endings on every operating system
 .sdlc/config.env                  your stack's commands, guardrail patterns, release approvers
 .sdlc/template-repo.env           checks for the template's own repository; ignored in, and safe to delete from, a project
 .sdlc/protected-paths             files Copilot's file tools may not edit
 .sdlc/forbidden-references        references check-standalone.sh refuses
 scripts/verify.sh                 the single "done" check
+scripts/sh.cmd                    runs any of these scripts on Windows, from PowerShell or cmd
 scripts/gate-check.sh             deterministic Gate 4 checks
 scripts/ci-gate.sh                decides which pull requests need them (run by the verify workflow)
 scripts/test-gate-check.sh        self-test for both, on throwaway repositories (no AI credits)
@@ -70,6 +90,8 @@ scripts/release-check.sh          Gate 5 check of the security handoff
 scripts/apply-settings.sh         rulesets, environment, security add-ons; admin checklist
 scripts/test-guardrails.sh        self-test for the hooks (no AI credits)
 scripts/check-skills.sh           skill lint, including Copilot's own load check
+scripts/test-check-skills.sh      self-test for the skill lint (no AI credits)
+scripts/check-portable.sh         fails on commands, line endings or file names that break on macOS or Windows
 scripts/check-standalone.sh       fails if the repo depends on anything outside itself
 scripts/apply-proposed.sh         a person applies an agent's proposed change to a protected file
 scripts/practice-check.sh         compares merged pull requests with the workflow (for the retro)

@@ -20,7 +20,8 @@ update this file in the same pull request as the change it describes.
 | Agent instructions | `AGENTS.md`, `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md` | [Customization cheat sheet](https://docs.github.com/en/copilot/reference/customization-cheat-sheet) |
 | Practice and workflow skills | `.github/skills/*/SKILL.md`; workflow skills set `disable-model-invocation: true` and are typed as `/name`, except `fix-bug`, which Copilot also loads itself | [Adding skills for Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-skills) |
 | Custom agents | `.github/agents/*.agent.md` with a `tools` list (`read`, `search`, `edit`, `execute`) | [Custom agents configuration](https://docs.github.com/en/copilot/reference/custom-agents-configuration) |
-| Guardrail hooks | `.github/hooks/guardrails.json`, `preToolUse` deny or ask, in Copilot CLI and the cloud agent; the cloud agent treats ask as deny and honours only `bash` entries | [Hooks reference](https://docs.github.com/en/copilot/reference/hooks-configuration) |
+| Guardrail hooks | `.github/hooks/guardrails.json`, `preToolUse` deny or ask, in Copilot CLI and the cloud agent; the cloud agent treats ask as deny and honours only `bash` entries | [Hooks reference](https://docs.github.com/en/copilot/reference/hooks-reference) |
+| The same hooks on Windows | Copilot CLI's shell tool there is `powershell`, not `bash`, and it runs a hook's `powershell` entry. Those entries start the same Bash scripts through `scripts/sh.cmd`, so there is one set of rules | [Hooks reference](https://docs.github.com/en/copilot/reference/hooks-reference) (checked 2026-12-23) |
 | Cloud agent environment | `.github/workflows/copilot-setup-steps.yml` (job must be named `copilot-setup-steps`) | [Customize the agent environment](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment) |
 | Code review on every PR | Ruleset rule `copilot_code_review`; review reads `REVIEW.md` and `AGENTS.md` from the head branch; environment in `copilot-code-review.yml` | [Code review changelog](https://github.blog/changelog/2026-07-17-copilot-code-review-customization-and-configurability-improvements) |
 | Agent network access | Cloud agent firewall, settable for the whole organization | [Org firewall settings](https://github.blog/changelog/2026-04-03-organization-firewall-settings-for-copilot-cloud-agent) |
@@ -39,7 +40,12 @@ update this file in the same pull request as the change it describes.
 - The hook for shell writes to source files matches patterns (redirects, `tee`, in-place `sed` and `perl`, inline
   scripts). A script that writes files itself gets past it. The CI secret scan and Gate 4 still apply.
 - Copilot's skill loader uses a strict YAML parser: a `description` containing `: ` must be quoted.
-  `scripts/check-skills.sh` checks this and, when Copilot CLI is installed, asks it which skills fail to load.
+  `scripts/check-skills.sh` checks this and, when Copilot CLI is installed, asks it which skills fail to load. Its last line says whether Copilot was asked.
+- On Windows, a hook with only a `bash` entry runs with the first `bash` on the `PATH`. Without one, or when that is
+  WSL's, Copilot refuses the tool call ([tested on Copilot CLI 1.0.98](https://github.com/nrzz/agent-windows-doctor)).
+  Give every new hook both entries; `scripts/test-guardrails.sh` fails if one is missing.
+- `scripts/run-evals.sh` is meant for the evals workflow, which runs on Linux. Two evals call `python3`, which
+  Windows may not have under that name.
 - Copilot CLI also reads skills and hooks from other agents' folders in the repository. Keep all configuration in
   `.github/`; `check-standalone.sh` refuses another agent's configuration folder (such as `.claude`).
 - Copilot can be allowed to approve pull requests and to count toward required approvals. Leave the second

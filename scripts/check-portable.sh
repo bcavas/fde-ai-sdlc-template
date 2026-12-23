@@ -5,6 +5,7 @@
 # file names that Windows cannot store.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+git ls-files --error-unmatch scripts/check-portable.sh >/dev/null || { echo "CHECK-PORTABLE: FAIL (needs git and a Git repository)"; exit 1; }
 fail=0
 problem() { # what is wrong, the places
   [ -z "$2" ] && return

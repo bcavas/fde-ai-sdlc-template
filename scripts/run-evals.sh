@@ -48,7 +48,8 @@ for dir in evals/*/; do
   # Pushes are denied so an eval can never publish anything.
   ( cd "$wt" && copilot -p "$(cat "$OLDPWD/$dir/prompt.md")" --trust-folder --allow-all-tools --no-ask-user \
       --deny-tool='shell(git push)' --output-format json >"$EVAL_TRANSCRIPT" 2>"$tmp/stderr.log" ); rc=$?
-  if ( cd "$wt" && bash "$OLDPWD/$dir/check.sh" ); then echo "PASS $name"; pass=$((pass+1)); else
+  # A session that stopped with an error proves nothing, even if the check finds nothing wrong (035 expects no change).
+  if ( cd "$wt" && bash "$OLDPWD/$dir/check.sh" ) && [ "$rc" -eq 0 ]; then echo "PASS $name"; pass=$((pass+1)); else
     echo "FAIL $name"; fail=$((fail+1))
     # Say whether Copilot stopped (credits, rate limit, sign-in, outage) or finished and did the wrong thing.
     echo "  copilot exit code $rc; last error output: $(tail -c 600 "$tmp/stderr.log" | tr '\n' ' ')"
